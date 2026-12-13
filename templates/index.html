@@ -22,12 +22,15 @@
                         <th scope="col">Prioridad</th>
                         <th scope="col">Fecha límite</th>
                         <th scope="col">Estado</th>
+                        <th scope="col">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for task in tasks %}
-                        <tr>
-                            <th scope="row" class="task-title">{{ task.title }}</th>
+                        <tr{% if task.completed %} class="text-secondary"{% endif %}>
+                            <th scope="row" class="task-title{% if task.completed %} text-decoration-line-through{% endif %}">
+                                {{ task.title }}
+                            </th>
                             <td>{{ task.category.value }}</td>
                             <td>
                                 {% if task.priority.value == "alta" %}
@@ -52,11 +55,68 @@
                                     <span class="badge text-bg-secondary">Pendiente</span>
                                 {% endif %}
                             </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" href="/tasks/{{ task.id }}/edit">
+                                        Editar
+                                    </a>
+                                    <form action="/tasks/{{ task.id }}/toggle" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                            {% if task.completed %}Reabrir{% else %}Completar{% endif %}
+                                        </button>
+                                    </form>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteTaskModal-{{ task.id }}"
+                                    >
+                                        Eliminar
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
+
+        {% for task in tasks %}
+            <div
+                class="modal fade"
+                id="deleteTaskModal-{{ task.id }}"
+                tabindex="-1"
+                aria-labelledby="deleteTaskModalLabel-{{ task.id }}"
+                aria-hidden="true"
+            >
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title fs-5" id="deleteTaskModalLabel-{{ task.id }}">
+                                Eliminar tarea
+                            </h2>
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Cerrar"
+                            ></button>
+                        </div>
+                        <div class="modal-body">
+                            ¿Seguro que quieres eliminar «{{ task.title }}»? Esta acción no se puede deshacer.
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+                            <form action="/tasks/{{ task.id }}/delete" method="post">
+                                <button type="submit" class="btn btn-danger">Eliminar tarea</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
     {% else %}
         <div class="empty-state text-center rounded-3 p-5">
             <h2 class="h5">Todavía no tienes tareas</h2>
