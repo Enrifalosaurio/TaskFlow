@@ -1,12 +1,14 @@
 # main.py
 """Aplicación web de TaskFlow y gestión de tareas."""
 
+import csv
+import io
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Form, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
@@ -44,17 +46,14 @@ def task_not_found(request: Request):
     )
 
 
-@app.get("/", name="list_tasks")
-def list_tasks(
-    request: Request,
-    db: Annotated[Session, Depends(get_db)],
-    status: Literal["", "all", "pending", "completed"] = "all",
-    priority: Literal["", "alta", "media", "baja"] = "",
-    category: Literal["", "Universidad", "Trabajo", "Personal"] = "",
-    q: str = "",
-    msg: str | None = None,
-):
-    """Muestra las tareas filtradas y ordenadas por fecha límite."""
+def get_filtered_tasks(
+    db: Session,
+    status: Literal["", "all", "pending", "completed"],
+    priority: Literal["", "alta", "media", "baja"],
+    category: Literal["", "Universidad", "Trabajo", "Personal"],
+    q: str,
+) -> list[Task]:
+    """Consulta las tareas aplicando los filtros del listado."""
     selected_status = status or "all"
     search_text = q.strip()
 
@@ -80,7 +79,7 @@ def list_tasks(
             )
         )
 
-    tasks = (
+    return (
         query.order_by(
             Task.due_date.is_(None),
             Task.due_date.asc(),
@@ -88,6 +87,22 @@ def list_tasks(
         )
         .all()
     )
+
+
+@app.get("/", name="list_tasks")
+def list_tasks(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    status: Literal["", "all", "pending", "completed"] = "all",
+    priority: Literal["", "alta", "media", "baja"] = "",
+    category: Literal["", "Universidad", "Trabajo", "Personal"] = "",
+    q: str = "",
+    msg: str | None = None,
+):
+    """Muestra las tareas filtradas y ordenadas por fecha límite."""
+    selected_status = status or "all"
+    search_text = q.strip()
+    tasks = get_filtered_tasks(db, status, priority, category, search_text)
 
     today = date.today()
     soon_limit = today + timedelta(days=2)
@@ -123,6 +138,54 @@ def list_tasks(
             "due_status": due_status,
             "filters_active": filters_active,
         },
+    )
+
+
+@app.get("/export.csv", name="export_tasks")
+def export_tasks(
+    db: Annotated[Session, Depends(get_db)],
+    status: Literal["", "all", "pending", "completed"] = "all",
+    priority: Literal["", "alta", "media", "baja"] = "",
+    category: Literal["", "Universidad", "Trabajo", "Personal"] = "",
+    q: str = "",
+):
+    """Descarga en CSV las tareas que coinciden con los filtros recibidos."""
+    tasks = get_filtered_tasks(db, status, priority, category, q)
+
+    output = io.StringIO(newline="")
+    writer = csv.writer(output, delimiter=";", lineterminator="\r\n")
+    writer.writerow(
+        [
+            "ID",
+            "Título",
+            "Descripción",
+            "Categoría",
+            "Prioridad",
+            "Fecha límite",
+            "Completada",
+            "Fecha de creación",
+        ]
+    )
+
+    for task in tasks:
+        writer.writerow(
+            [
+                task.id,
+                task.title,
+                task.description or "",
+                task.category.value,
+                task.priority.value,
+                task.due_date.isoformat() if task.due_date else "",
+                "Sí" if task.completed else "No",
+                task.created_at.isoformat(),
+            ]
+        )
+
+    filename = f"taskflow_tareas_{date.today().isoformat()}.csv"
+    return Response(
+        content=output.getvalue().encode("utf-8-sig"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 

@@ -57,6 +57,10 @@
         <div class="col-12 col-sm-6 col-md-9 d-flex flex-wrap gap-2">
             <button class="btn btn-primary" type="submit">Aplicar filtros</button>
             <a class="btn btn-outline-secondary" href="/">Limpiar filtros</a>
+            <a
+                class="btn btn-outline-success"
+                href="/export.csv?status={{ status|urlencode }}&amp;priority={{ priority|urlencode }}&amp;category={{ category|urlencode }}&amp;q={{ q|urlencode }}"
+            >Exportar CSV</a>
         </div>
     </form>
 
