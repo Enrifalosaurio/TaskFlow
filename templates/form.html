@@ -1,0 +1,98 @@
+<!-- templates/form.html -->
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }} | TaskFlow{% endblock %}
+
+{% block content %}
+    <div class="mb-4">
+        <h1 class="h2 mb-1">{{ form_title }}</h1>
+        <p class="text-secondary mb-0">Completa los datos de la tarea.</p>
+    </div>
+
+    <form action="{{ action_url }}" method="post" class="row g-3">
+        <div class="col-12">
+            <label for="title" class="form-label">Título <span class="text-danger">*</span></label>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                maxlength="200"
+                required
+                value="{{ form_data.get('title') or '' }}"
+                class="form-control{% if errors.get('title') %} is-invalid{% endif %}"
+                aria-describedby="title-error"
+            >
+            {% if errors.get('title') %}
+                <div id="title-error" class="invalid-feedback">{{ errors.get('title') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="col-12">
+            <label for="description" class="form-label">Descripción</label>
+            <textarea
+                id="description"
+                name="description"
+                rows="4"
+                class="form-control{% if errors.get('description') %} is-invalid{% endif %}"
+                aria-describedby="description-error"
+            >{{ form_data.get('description') or '' }}</textarea>
+            {% if errors.get('description') %}
+                <div id="description-error" class="invalid-feedback">{{ errors.get('description') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6">
+            <label for="priority" class="form-label">Prioridad</label>
+            <select
+                id="priority"
+                name="priority"
+                class="form-select{% if errors.get('priority') %} is-invalid{% endif %}"
+                aria-describedby="priority-error"
+            >
+                <option value="alta"{% if form_data.get('priority') == 'alta' %} selected{% endif %}>Alta</option>
+                <option value="media"{% if form_data.get('priority') == 'media' %} selected{% endif %}>Media</option>
+                <option value="baja"{% if form_data.get('priority') == 'baja' %} selected{% endif %}>Baja</option>
+            </select>
+            {% if errors.get('priority') %}
+                <div id="priority-error" class="invalid-feedback">{{ errors.get('priority') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6">
+            <label for="category" class="form-label">Categoría</label>
+            <select
+                id="category"
+                name="category"
+                class="form-select{% if errors.get('category') %} is-invalid{% endif %}"
+                aria-describedby="category-error"
+            >
+                <option value="Universidad"{% if form_data.get('category') == 'Universidad' %} selected{% endif %}>Universidad</option>
+                <option value="Trabajo"{% if form_data.get('category') == 'Trabajo' %} selected{% endif %}>Trabajo</option>
+                <option value="Personal"{% if form_data.get('category') == 'Personal' %} selected{% endif %}>Personal</option>
+            </select>
+            {% if errors.get('category') %}
+                <div id="category-error" class="invalid-feedback">{{ errors.get('category') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6">
+            <label for="due_date" class="form-label">Fecha límite</label>
+            <input
+                type="date"
+                id="due_date"
+                name="due_date"
+                value="{{ form_data.get('due_date') or '' }}"
+                class="form-control{% if errors.get('due_date') %} is-invalid{% endif %}"
+                aria-describedby="due-date-error"
+            >
+            {% if errors.get('due_date') %}
+                <div id="due-date-error" class="invalid-feedback">{{ errors.get('due_date') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Guardar tarea</button>
+            <a href="/" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+{% endblock %}
