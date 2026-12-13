@@ -126,8 +126,7 @@ TaskFlow/
 │       ├── prompt-08.md              # Conversación de generación 08
 │       ├── prompt-09.md              # Conversación de generación 09
 │       ├── prompt-10.md              # Conversación de generación 10
-│       ├── prompt-11.md              # Conversación de generación 11
-│       └── prompt-12.md              # Conversación de generación 12
+│       └── prompt-11.md              # Conversación de generación 11
 ├── static/
 │   └── css/
 │       └── styles.css                # Estilos propios
