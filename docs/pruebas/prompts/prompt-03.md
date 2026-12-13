@@ -57,5 +57,5 @@ proponme el commit.
 - **¿Funcionó a la primera?:** sí. El plan se aprobó sin cambios y los tests pasaron en la primera ejecución.
 - **Iteraciones automáticas:** ninguna.
 - **Cambios que rechacé y motivo:** ninguno.
-- **Commit:** pendiente. Mensaje propuesto: `test: añadir pruebas unitarias de TaskCreate y TaskUpdate (prompt-03)`.
-- **Decisión (propuesta, pendiente de confirmar):** aceptar las pruebas de los schemas y seguir con el resto de pruebas unitarias (`filter_validation_message`, `models.py` y `get_db`).
+- **Commit:** `6850bb2` «test: añadir pruebas unitarias de TaskCreate y TaskUpdate (prompt-03)».
+- **Decisión (confirmada por mí):** aceptar las pruebas de los schemas y seguir con el resto de pruebas unitarias (`filter_validation_message`, `models.py` y `get_db`).

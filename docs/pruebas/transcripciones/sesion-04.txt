@@ -1,0 +1,305 @@
+
+❯ /clear
+
+❯ <ide_opened_file>The user opened the file d:\Master\__IA\Generación de Código
+  y Automatización en Desarrollo de Software con
+  IA\actividad2\plan-actividad2.md in the IDE. This may or may not be related
+  to the current task.</ide_opened_file>
+
+❯ Sigue las reglas de @CLAUDE.md y las secciones 5 y 6 de
+  @docs/pruebas/plan-pruebas.md. Usa las fixtures de @tests/conftest.py.
+
+  Mantenimiento: en docs/pruebas/prompts/prompt-03.md pon el commit real
+  (git log -1) y marca la decisión como confirmada por mí.
+
+  Objetivo 1, pruebas unitarias (marcador unit):
+  - tests/unit/test_filters.py para main.filter_validation_message: valores
+    válidos y vacíos de status, priority y category (devuelve None); cada uno
+    inválido por separado, con mayúsculas distintas ("ALL", "Alta",
+    "personal"), y los tres inválidos a la vez (un único mensaje con los tres
+    textos, en ese orden).
+  - tests/unit/test_models.py: valores de los enums Priority y Category, y
+    valores por defecto de Task al guardarla (prioridad media, categoría
+    Personal, no completada, created_at relleno) usando db_session.
+  - tests/unit/test_database.py: database.get_db entrega una Session y la
+    cierra al terminar el generador, sin crear taskflow.db.
+
+  Objetivo 2, pruebas de consulta (marcador integration):
+  - tests/integration/test_queries.py para main.get_filtered_tasks con
+    db_session y make_task: orden por fecha con las nulas al final y desempate
+    por id; cada filtro (status, priority, category) y filtros combinados;
+    status "" equivale a all; búsqueda en título y en descripción, sin
+    distinguir mayúsculas en ASCII; q con solo espacios no filtra.
+  - Posibles defectos 1 y 2 del plan (búsqueda con tildes "TÍTULO" y comodines
+    "%" y "_"): escribe un test por defecto que exprese el comportamiento
+    CORRECTO esperado y márcalo con pytest.mark.xfail(strict=True,
+    reason="Defecto N: ..."). No corrijas main.py.
+
+  Restricciones: docstring de una línea con el requisito (RF-02, RF-06, RF-08,
+  RF-09, RF-10, RNF-02) en cada test; parametrize con ids legibles; no toques
+  el código de la app.
+
+  Terminado cuando: "python -m pytest -v -rxX" pase todo (los xfail cuentan
+  como esperados), "python -m pytest --cov --cov-report=term-missing" muestre
+  la cobertura de los cuatro módulos y no se cree taskflow.db. Enséñame el
+  resumen de ambas salidas y qué líneas de main.py quedan sin cubrir.
+
+  Al final, redacta docs/pruebas/prompts/prompt-04.md con la misma plantilla y
+  proponme el commit.
+  ⎿  Read CLAUDE.md (59 lines)
+  ⎿  Read docs\pruebas\plan-pruebas.md (208 lines)
+  ⎿  Read tests\conftest.py (112 lines)
+
+  Searched for 1 pattern, read 5 files, ran 2 shell commands (ctrl+o to expand)
+
+● Answered Claude's questions:
+  ⎿  · El trabajo del prompt 03 sigue en el índice sin commit: `git log -1`
+     devuelve b65d824, que es el commit del prompt 02. ¿Qué hago con el «commit
+     real» de prompt-03.md? → Ya está comiteado
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Approved Claude's plan
+  ⎿  Plan saved to: C:\Users\enrique\.claude\plans\pasted-content-id-13e9-sigue-
+     modular-dahl-of-6d820476-cc58-48f7-92dd-ba4a1bf48132.md · /plan to edit
+     Prompt 04: pruebas unitarias restantes y pruebas de consulta
+
+     Context
+
+     Tras las pruebas de schemas.py (prompt 03, commit 6850bb2, ya confirmado)
+     faltan las unitarias de filter_validation_message, models.py y get_db, y
+     las de integración de get_filtered_tasks. También hay que confirmar los
+     posibles defectos 1 y 2 del plan de pruebas (sección 6). No se toca el
+     código de la app.
+
+     1. Mantenimiento
+
+     En docs/pruebas/prompts/prompt-03.md:
+     - Commit: 6850bb2 «test: añadir pruebas unitarias de TaskCreate y
+       TaskUpdate (prompt-03)».
+     - Decisión (confirmada por mí): mismo texto que ya está propuesto.
+
+     2. Ficheros de test nuevos
+
+     Todos con su comentario de ruta, pytestmark, docstrings de una línea en
+     español que citan RF-02/06/08/09/10 o RNF-02, y parametrize con ids
+     legibles. Se reutilizan db_session y make_task de tests/conftest.py.
+
+     tests/unit/test_filters.py (unit) — main.filter_validation_message
+
+     - Válidos (devuelve None): status "", all, pending, completed; priority "",
+       alta, media, baja; category "", Universidad, Trabajo, Personal.
+     - Inválidos por separado: "ALL", "Alta", "personal", con el mensaje exacto.
+     - Los tres a la vez: un único texto con los tres mensajes unidos por un
+       espacio, en orden estado, prioridad, categoría.
+     - Los valores se escriben a mano, no derivados de los enums, para detectar
+       desincronizaciones.
+
+     tests/unit/test_models.py (unit)
+
+     - Valores exactos de Priority y Category.
+     - Task(title=...) guardada con db_session: prioridad media, categoría
+       Personal, completed False y created_at entre el instante anterior y el
+       posterior al guardado.
+
+     tests/unit/test_database.py (unit) — database.get_db
+
+     - next() entrega una Session ligada a database.engine.
+     - Se envuelve session.close con un espía; al agotar el generador
+       (StopIteration) se ha llamado una vez.
+     - taskflow.db no aparece: se compara su existencia antes y después (así no
+       falla si ya se ha usado la app).
+
+     tests/integration/test_queries.py (integration) — main.get_filtered_tasks
+
+     Un helper local llama a la función con valores por defecto y devuelve los
+     títulos.
+     - Orden: fechas creadas desordenadas, nulas al final; desempate por id con
+       id explícitos en orden inverso al de inserción (con fecha y sin ella),
+       para que el test no pase por casualidad.
+     - status (all, "", pending, completed), cada priority y cada category.
+     - Combinado status + priority + category + q, con tareas señuelo que fallan
+       en un solo criterio.
+     - Búsqueda en título y en descripción, sin distinguir mayúsculas ASCII.
+     - q="   " no filtra.
+     - Defecto 1: «Entrega del título» debe encontrarse con TÍTULO.
+     - Defecto 2: un test parametrizado con % y _; solo debe salir la tarea que
+       contiene ese carácter.
+     - Ambos con pytest.mark.xfail(strict=True, raises=AssertionError,
+       reason="Defecto N: ..."). raises evita que un error distinto cuente como
+       fallo esperado.
+
+     Si algún test que no sea xfail falla, o un xfail pasa, me detengo y lo
+     explico.
+
+     3. Verificación
+
+     Con el intérprete de .venv, desde la raíz:
+
+     Test-Path taskflow.db            # False antes
+     python -m pytest -v -rxX
+     python -m pytest --cov --cov-report=term-missing
+     Test-Path taskflow.db            # False después
+     Entregaré el resumen de ambas salidas y las líneas de main.py sin cubrir,
+     indicando a qué ruta pertenece cada bloque.
+
+     4. Registro y commit
+
+     - Redactar docs/pruebas/prompts/prompt-04.md con la plantilla del 03:
+       prompt exacto, resumen, resultado (incidencias reales), commit
+       «pendiente» y decisión «propuesta, pendiente de confirmar».
+     - Proponer, sin ejecutar: test: añadir pruebas de filtros, modelos, get_db
+       y consultas (prompt-04).
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(tests\unit\test_filters.py)
+  ⎿  Wrote 65 lines to tests\unit\test_filters.py
+       1 # tests/unit/test_filters.py
+       2 """Pruebas unitarias de la validación de los filtros de URL."""
+       3
+       4 import pytest
+       5
+       6 from main import filter_validation_message
+       7
+       8 pytestmark = pytest.mark.unit
+       9
+      10 # Los valores y mensajes se escriben a mano, sin derivarlos de l
+     … +56 lines (~2 KB) (ctrl+o to expand)
+
+● Write(tests\unit\test_models.py)
+  ⎿  Wrote 39 lines to tests\unit\test_models.py
+       1 # tests/unit/test_models.py
+       2 """Pruebas unitarias de los enums y de los valores por defecto d
+         e Task."""
+       3
+       4 from datetime import datetime
+       5
+       6 import pytest
+       7
+       8 from models import Category, Priority, Task
+       9
+     … +30 lines (ctrl+o to expand)
+
+● Write(tests\unit\test_database.py)
+  ⎿  Wrote 38 lines to tests\unit\test_database.py
+      1 # tests/unit/test_database.py
+      2 """Pruebas unitarias de la dependencia que entrega la sesión de b
+        ase de datos."""
+      3
+      4 from pathlib import Path
+      5
+      6 import pytest
+      7 from sqlalchemy.orm import Session
+      8
+      9 import database
+     … +29 lines (ctrl+o to expand)
+
+● Write(tests\integration\test_queries.py)
+  ⎿  Wrote 168 lines to tests\integration\test_queries.py
+      1 # tests/integration/test_queries.py
+      2 """Pruebas de la consulta de tareas: orden, filtros y búsqueda.""
+        "
+      3
+      4 from datetime import date
+      5
+      6 import pytest
+      7
+      8 from main import get_filtered_tasks
+      9 from models import Category, Priority
+     … +159 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(docs\pruebas\prompts\prompt-04.md)
+  ⎿  Wrote 67 lines to docs\pruebas\prompts\prompt-04.md
+       1 # Prompt 04. Pruebas de filtros, modelos, get_db y consultas
+       2
+       3 **Fecha:** 14/12/2026
+       4
+       5 **Herramienta y modelo:** Claude Code (extensión de VS Code), `c
+         laude-sonnet-5-5`, con modo plan.
+       6
+       7 ## Prompt exacto
+       8
+       9 ```text
+     … +58 lines (ctrl+o to expand)
+
+● Registro escrito para: quien evalúe la práctica.
+
+  Las pruebas nuevas están escritas y la suite pasa. No he tocado el código de
+  la app y taskflow.db no existía ni antes ni después.
+
+  python -m pytest -v -rxX
+
+  133 passed, 3 xfailed, 1 warning in 0.56s
+
+  XFAIL test_search_ignores_case_in_accented_letters           Defecto 1
+  XFAIL test_search_treats_wildcards_as_literal_text[porcentaje]  Defecto 2
+  XFAIL test_search_treats_wildcards_as_literal_text[guion_bajo]  Defecto 2
+
+  El aviso es el de Starlette sobre httpx, que ya estaba anotado.
+
+  python -m pytest --cov --cov-report=term-missing
+
+  Name          Stmts   Miss Branch BrPart  Cover
+  database.py      12      0      0      0   100%
+  main.py         165     83     50      2    47%
+  models.py        23      0      0      0   100%
+  schemas.py       87      0     30      0   100%
+  TOTAL           287     83     80      2    69%
+
+  Líneas de main.py sin cubrir
+
+  ┌─────────┬──────────────────────────────────────────────────────┐
+  │ Líneas  │                       Qué son                        │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 37      │ task_not_found (página 404)                          │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 73      │ invalid_filter_response (página 422)                 │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 141     │ list_tasks con un filtro inválido                    │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 154-157 │ list_tasks: resaltado de vencidas y próximas (RF-07) │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 194-230 │ export_tasks (CSV)                                   │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 243-265 │ task_stats                                           │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 287     │ new_task                                             │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 316-351 │ create_task                                          │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 361-365 │ edit_task                                            │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 395-435 │ update_task                                          │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 445-451 │ delete_task                                          │
+  ├─────────┼──────────────────────────────────────────────────────┤
+  │ 461-469 │ toggle_task                                          │
+  └─────────┴──────────────────────────────────────────────────────┘
+
+  Todo lo que falta son rutas y sus páginas de error, que corresponden a las
+  pruebas de integración HTTP.
+
+  Defectos confirmados
+  - Defecto 1: buscar TÍTULO no encuentra «Entrega del título».
+  - Defecto 2: % y _ actúan como comodines en lugar de buscarse como texto.
+
+  Si algún día se corrigen, esos tests pasarán y, al ser strict, la suite
+  fallará para que se les quite la marca xfail.
+
+  En prompt-03.md (docs/pruebas/prompts/prompt-03.md) he puesto el commit
+  6850bb2 y la decisión como confirmada. El registro nuevo es prompt-04.md
+  (docs/pruebas/prompts/prompt-04.md), con la decisión pendiente de que la
+  confirmes.
+
+  Commit propuesto (no lo he ejecutado). Si vas a guardar la transcripción
+  sesion-04.txt, hazlo antes para incluirla:
+
+  git add tests docs/pruebas
+  git commit -m "test: añadir pruebas de filtros, modelos, get_db y consultas
+  (prompt-04)"
