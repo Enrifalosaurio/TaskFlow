@@ -63,5 +63,5 @@ proponme el commit.
 - **¿Funcionó a la primera?:** sí. El plan se aprobó sin cambios y los tests dieron el resultado esperado en la primera ejecución.
 - **Iteraciones automáticas:** ninguna.
 - **Cambios que rechacé y motivo:** ninguno.
-- **Commit:** pendiente. Mensaje propuesto: `test: añadir pruebas de filtros, modelos, get_db y consultas (prompt-04)`.
-- **Decisión (propuesta, pendiente de confirmar):** aceptar las pruebas, dejar los defectos 1 y 2 sin corregir y seguir con las pruebas de integración de las rutas.
+- **Commit:** `a03226a` «test: añadir pruebas de filtros, modelos, get_db y consultas (prompt-04)».
+- **Decisión (confirmada por mí):** aceptar las pruebas, dejar los defectos 1 y 2 sin corregir y seguir con las pruebas de integración de las rutas.

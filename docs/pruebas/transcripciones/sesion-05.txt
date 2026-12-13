@@ -1,0 +1,334 @@
+
+❯ /clear
+
+❯ <ide_opened_file>The user opened the file d:\Master\__IA\Generación de Código
+  y Automatización en Desarrollo de Software con
+  IA\actividad2\TaskFlow\docs\pruebas\plan-pruebas.md in the IDE. This may or
+  may not be related to the current task.</ide_opened_file>
+
+❯ Sigue las reglas de @CLAUDE.md y las secciones 5 y 6 de
+  @docs/pruebas/plan-pruebas.md. Usa las fixtures de @tests/conftest.py.
+
+  Mantenimiento: en docs/pruebas/prompts/prompt-04.md pon el commit real
+  (git log -1) y marca la decisión como confirmada por mí.
+
+  Objetivo: pruebas de integración (marcador integration) de las rutas de
+  escritura de @main.py, con client, make_task y db_session.
+
+  tests/integration/test_create_edit.py (RF-01, RF-03, RF-10, RNF-02):
+  - GET /tasks/new y GET /tasks/{id}/edit devuelven 200 con el formulario
+    (en edit, con los valores actuales de la tarea).
+  - POST válido en crear y editar: 303, Location "/?msg=...", y la tarea
+    guardada (o modificada, con el mismo id) en la BD.
+  - POST inválido: 422, el mensaje en español en el HTML, los valores
+    enviados se conservan en el formulario y la BD no cambia. Incluye título
+    vacío enviado por formulario (comprueba qué mensaje sale realmente, ver
+    sección 5 del plan), fecha inválida, y prioridad o categoría ausentes.
+  - Id inexistente en GET y POST de edit: 404 con la página de error; en POST
+    de edit con datos inválidos sobre id inexistente gana el 404.
+
+  tests/integration/test_delete_toggle.py (RF-04, RF-05):
+  - Borrar: 303 con su msg y la tarea ya no existe; id inexistente, 404;
+    GET /tasks/{id}/delete, 405.
+  - Toggle: alterna completada/pendiente con el mensaje correcto en Location;
+    dos toggles vuelven al estado original; id inexistente, 404.
+
+  Posibles defectos 3 y 4 del plan, con xfail(strict=True) que exprese el
+  comportamiento correcto (404 con error.html), sin corregir la app:
+  - Id enorme (99999999999999999999) en edit, delete y toggle. Ojo: TestClient
+    relanza por defecto las excepciones del servidor; usa un cliente con
+    raise_server_exceptions=False para que el fallo sea una aserción sobre el
+    500 y no una excepción.
+  - Id no numérico (/tasks/abc/edit) devuelve JSON en lugar de error.html.
+
+  Restricciones: docstring con el requisito en cada test; parametrize con ids
+  legibles; tras peticiones HTTP, refresca o vuelve a consultar con db_session
+  antes de comprobar la BD; no toques el código de la app.
+
+  Terminado cuando: "python -m pytest -v -rxX" pase todo y
+  "python -m pytest --cov --cov-report=term-missing" muestre la nueva
+  cobertura de main.py y qué líneas quedan sin cubrir. Enséñame ambos
+  resúmenes.
+
+  Al final, redacta docs/pruebas/prompts/prompt-05.md con la misma plantilla y
+  proponme el commit.
+  ⎿  Read CLAUDE.md (59 lines)
+  ⎿  Read docs\pruebas\plan-pruebas.md (208 lines)
+  ⎿  Read tests\conftest.py (112 lines)
+  ⎿  Read main.py (472 lines)
+
+  Searched for 1 pattern, read 6 files, ran 3 shell commands (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Approved Claude's plan
+  ⎿  Plan saved to: C:\Users\enrique\.claude\plans\pasted-content-id-4678-sigue-
+     zany-frost-of-504feebc-e850-4e62-99d9-9c4618a2d92a.md · /plan to edit
+     Plan: pruebas de integración de las rutas de escritura (prompt-05)
+
+     Context
+
+     Las rutas de crear, editar, eliminar y completar de main.py no tienen
+     pruebas: la cobertura de main.py está en el 47 %. Se añaden pruebas de
+     integración para RF-01, RF-03, RF-04, RF-05, RF-10 y RNF-02, se dejan los
+     defectos 3 y 4 del plan de pruebas como xfail estrictos y se registra la
+     iteración. No se toca el código de la app.
+
+     Cambios
+
+     1. Mantenimiento: docs/pruebas/prompts/prompt-04.md
+
+     - Commit: a03226a «test: añadir pruebas de filtros, modelos, get_db y
+       consultas (prompt-04)» (comprobado con git log).
+     - Decisión (confirmada por mí), con el mismo texto.
+
+     2. tests/integration/conftest.py (nuevo, pequeño)
+
+     Fixture lenient_client(client): devuelve TestClient(main.app,
+     raise_server_exceptions=False). Reutiliza los overrides y el parche de
+     main.engine de la fixture client (tests/conftest.py). Va aquí porque la
+     usan los dos ficheros.
+
+     3. tests/integration/test_create_edit.py
+
+     pytestmark = pytest.mark.integration, usando client, make_task, db_session.
+
+     Utilidades locales:
+     - parse_form(html) con html.parser de la librería estándar: valores de
+       input, textarea y opción selected, y mensaje de cada <campo>-error. Así
+       se comprueba cada valor y cada error en su campo, no solo que el texto
+       aparezca en la página.
+     - snapshot(db_session): expire_all() y devuelve todas las tareas como
+       tuplas, para comprobar que la BD no cambia.
+
+     Pruebas:
+     - GET /tasks/new: 200, campos vacíos, media y Personal preseleccionadas
+       (RF-01).
+     - GET /tasks/{id}/edit: 200 con los valores actuales, con y sin descripción
+       y fecha (RF-03).
+     - POST válido en crear: 303, Location /?msg=Tarea%20creada, tarea en BD,
+       parametrizado por las tres categorías (RF-01, RF-10).
+     - POST válido en editar: 303 /?msg=Tarea%20actualizada, mismo id
+       modificado, completed y created_at intactos, otra tarea sin cambios
+       (RF-03, RF-10).
+     - POST inválido, parametrizado sobre crear y editar × casos (RNF-02): 422,
+       mensaje en su campo, valores conservados, BD sin cambios.
+
+     ┌─────────────────────┬──────────────────────────────────────────────┐
+     │        Caso         │               Mensaje esperado               │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ título ""           │ «El título es obligatorio.» (FastAPI         │
+     │                     │ convierte "" en None; sección 5 del plan)    │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ título "   "        │ «El título no puede estar vacío.»            │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ título de 201       │ «El título no puede superar los 200          │
+     │ caracteres          │ caracteres.»                                 │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ fecha 31/12/2026 y  │ «La fecha límite no es válida. Usa el        │
+     │ 2026-02-30          │ formato AAAA-MM-DD.»                         │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ prioridad ausente   │ «Selecciona una prioridad válida: alta,      │
+     │                     │ media o baja.»                               │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ categoría ausente   │ «Selecciona una categoría válida:            │
+     │                     │ Universidad, Trabajo o Personal.»            │
+     └─────────────────────┴──────────────────────────────────────────────┘
+
+     - Id inexistente: GET edit, POST edit válido y POST edit inválido dan 404
+       con «Tarea no encontrada», sin crear ni cambiar nada (RF-03, RNF-02).
+     - xfail(strict=True, raises=AssertionError): defecto 3 con
+       99999999999999999999 en GET y POST edit (lenient_client), y defecto 4 con
+       GET /tasks/abc/edit. Se espera 404, text/html y «Tarea no encontrada».
+
+     4. tests/integration/test_delete_toggle.py
+
+     - Borrar: 303 /?msg=Tarea%20eliminada, la tarea ya no existe y otra se
+       conserva (RF-04).
+     - Id inexistente en delete y toggle: 404 con la página de error, BD sin
+       cambios.
+     - GET /tasks/{id}/delete: 405 y la tarea sigue (RF-04).
+     - Toggle parametrizado: pendiente → /?msg=Tarea%20completada, completada →
+       /?msg=Tarea%20reabierta; dos toggles vuelven al estado original con los
+       dos mensajes (RF-05).
+     - xfail estricto del defecto 3 en delete y toggle, comprobando además que
+       las tareas existentes no cambian.
+
+     En todos: docstring de una línea con el requisito, parametrize con ids
+     legibles, ids de tarea guardados antes de la petición y expire_all() antes
+     de consultar la BD.
+
+     5. docs/pruebas/prompts/prompt-05.md
+
+     Misma plantilla que prompt-04: fecha 14/12/2026, herramienta y modelo (con
+     modo plan), prompt exacto, resumen, resultado con las cifras reales, commit
+     pendiente y decisión propuesta sin confirmar.
+
+     Verificación
+
+     1. .\.venv\Scripts\Activate.ps1
+     2. python -m pytest -v -rxX: todo pasa, con los xfail como esperados.
+     3. python -m pytest -m integration --runxfail -k "huge or non_numeric":
+        comprobar que los xfail nuevos fallan por el motivo correcto (500 y
+        JSON), no por un error del test.
+     4. python -m pytest --cov --cov-report=term-missing: cobertura y líneas sin
+        cubrir de main.py (se esperan las de exportación, estadísticas, filtro
+        inválido y resaltado de fechas).
+     5. git status: solo cambian tests/ y docs/pruebas/prompts/, y no existe
+        taskflow.db.
+
+     Al terminar enseño los dos resúmenes y propongo el commit, sin ejecutarlo:
+     test: añadir pruebas de integración de crear, editar, eliminar y completar
+     (prompt-05)
+
+● Update(docs\pruebas\prompts\prompt-04.md)
+  ⎿  Added 2 lines, removed 2 lines
+      63  - **¿Funcionó a la primera?:** sí. El plan se aprobó sin cambio
+          s y los tests dieron el resultado esperado en la primera ejecuc
+          ión.
+      64  - **Iteraciones automáticas:** ninguna.
+      65  - **Cambios que rechacé y motivo:** ninguno.
+      66 -- **Commit:** pendiente. Mensaje propuesto: `test: añadir prueb
+         -as de filtros, modelos, get_db y consultas (prompt-04)`.       
+      67 -- **Decisión (propuesta, pendiente de confirmar):** aceptar las
+         - pruebas, dejar los defectos 1 y 2 sin corregir y seguir con la
+         -s pruebas de integración de las rutas.                         
+      66 +- **Commit:** `a03226a` «test: añadir pruebas de filtros, model
+         +os, get_db y consultas (prompt-04)».                           
+      67 +- **Decisión (confirmada por mí):** aceptar las pruebas, dejar 
+         +los defectos 1 y 2 sin corregir y seguir con las pruebas de int
+         +egración de las rutas.                                         
+
+● Write(tests\integration\conftest.py)
+  ⎿  Wrote 17 lines to tests\integration\conftest.py
+       1 # tests/integration/conftest.py
+       2 """Fixtures propias de las pruebas de integración."""
+       3
+       4 import pytest
+       5 from fastapi.testclient import TestClient
+       6
+       7 import main
+       8
+       9
+      10 @pytest.fixture
+     … +7 lines (ctrl+o to expand)
+
+● Write(tests\integration\test_create_edit.py)
+  ⎿  Wrote 344 lines to tests\integration\test_create_edit.py
+       1 # tests/integration/test_create_edit.py
+       2 """Pruebas de las rutas para crear y editar tareas."""
+       3
+       4 from datetime import date
+       5 from html.parser import HTMLParser
+       6
+       7 import pytest
+       8 from sqlalchemy import select
+       9
+      10 from models import Category, Priority, Task
+     … +334 lines (ctrl+o to expand)
+
+● Write(tests\integration\test_delete_toggle.py)
+  ⎿  Wrote 138 lines to tests\integration\test_delete_toggle.py
+      1 # tests/integration/test_delete_toggle.py
+      2 """Pruebas de las rutas para eliminar, completar y reabrir tareas
+        ."""
+      3
+      4 import pytest
+      5 from sqlalchemy import select
+      6
+      7 from models import Task
+      8
+      9 pytestmark = pytest.mark.integration
+     … +129 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(docs\pruebas\prompts\prompt-05.md)
+  ⎿  Wrote 75 lines to docs\pruebas\prompts\prompt-05.md
+       1 # Prompt 05. Pruebas de integración de las rutas de escritura
+       2
+       3 **Fecha:** 14/12/2026
+       4
+       5 **Herramienta y modelo:** Claude Code (extensión de VS Code), `c
+         laude-sonnet-5-5`, con modo plan.
+       6
+       7 ## Prompt exacto
+       8
+       9 ```text
+     … +66 lines (ctrl+o to expand)
+
+● Las pruebas de las rutas de escritura están listas: todo pasa, con los
+  defectos 3 y 4 confirmados como xfail, y no he tocado la app. No se crea
+  taskflow.db.
+
+  python -m pytest -v -rxX
+
+  ================== 167 passed, 8 xfailed, 1 warning in 1.14s
+  ==================
+  XFAIL test_create_edit.py::test_edit_with_huge_id_returns_404[get]
+  Defecto 3
+  XFAIL test_create_edit.py::test_edit_with_huge_id_returns_404[post]
+  Defecto 3
+  XFAIL test_create_edit.py::test_edit_with_non_numeric_id_returns_404
+  Defecto 4
+  XFAIL test_delete_toggle.py::test_huge_id_returns_404[delete]
+  Defecto 3
+  XFAIL test_delete_toggle.py::test_huge_id_returns_404[toggle]
+  Defecto 3
+  XFAIL test_queries.py::test_search_ignores_case_in_accented_letters
+  Defecto 1
+  XFAIL test_queries.py::test_search_treats_wildcards_as_literal_text (x2)
+  Defecto 2
+
+  El aviso es una deprecación de httpx en Starlette y no afecta a los
+  resultados. Con --runxfail comprobé que los 5 xfail nuevos fallan por el
+  motivo esperado: 500 con ids enormes y 422 en JSON con abc.
+
+  python -m pytest --cov --cov-report=term-missing
+
+  Name          Stmts   Miss Branch BrPart  Cover   Missing
+  database.py      12      0      0      0   100%
+  main.py         165     30     50      4    80%   73, 141, 154-157, 194-230,
+  243-265, 333->330, 416->413
+  models.py        23      0      0      0   100%
+  schemas.py       87      0     30      0   100%
+  TOTAL           287     30     80      4    88%
+
+  main.py pasa del 47 % al 80 %. Queda sin cubrir:
+
+  ┌───────────────┬─────────────────────────────────────────────────────────┐
+  │    Líneas     │                         Qué es                          │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ 73, 141       │ Página de filtros no válidos                            │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ 154-157       │ Resaltado de vencidas y próximas (RF-07)                │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ 194-230       │ Exportación CSV (RF-12)                                 │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ 243-265       │ Estadísticas (RF-11)                                    │
+  ├───────────────┼─────────────────────────────────────────────────────────┤
+  │ 333->330,     │ Ramas que no se alcanzan desde las rutas (un segundo    │
+  │ 416->413      │ error del mismo campo o un campo desconocido)           │
+  └───────────────┴─────────────────────────────────────────────────────────┘
+
+  Lo que observé
+  - Título vacío: enviado por formulario sale «El título es obligatorio.». «El
+    título no puede estar vacío.» solo sale si son espacios.
+  - Prioridad o categoría ausentes (no está en el plan): el formulario se
+    repinta sin opción marcada, así que el navegador mostraría «Alta» o
+    «Universidad», y al reenviar se guardaría ese valor. Solo se llega con una
+    petición manipulada.
+
+  Además de los dos ficheros pedidos, añadí tests/integration/conftest.py con la
+  fixture lenient_client, que usan ambos. También actualicé prompt-04.md
+  (docs/pruebas/prompts/prompt-04.md) y redacté prompt-05.md
+  (docs/pruebas/prompts/prompt-05.md), con la decisión pendiente de que la
+  confirmes.
+
+  Commit propuesto (no lo he ejecutado):
+
+  git add tests docs/pruebas
+  git commit -m "test: añadir pruebas de integración de crear, editar, eliminar
+  y completar (prompt-05)" -m "Co-Authored-By: Claude Sonnet 5.5
+  <noreply@anthropic.com>"
