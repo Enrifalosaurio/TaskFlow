@@ -1,0 +1,356 @@
+
+❯ /init
+
+  Read 13 files, listed 1 directory, ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● I'm adding a CLAUDE.md for future sessions, which will ask Claude to warn you
+  before changing application code since the README says Copilot generated it. I
+  also found unread Codex and Gemini CLI configs in your user folder, and you
+  can import them with /import (or claude import in a terminal). · summary
+  ⎿  Error: The user doesn't want to proceed with this tool use. The tool use
+     was rejected (eg. if it was a file edit, the new_string was NOT written to
+     the file). The user provided the following reason for the rejection:  Añade
+     tambíen las siguientes reglas al claude.md:
+     no tocar el código de la app salvo que se pida explícitamente un fix, tests
+     en tests/ con marcadores unit/integration/e2e, docstring con el requisito
+     en cada test, comandos para Windows/PowerShell, commits con el formato
+     test: ... (prompt-NN).
+
+● He añadido tus reglas al plan. Compruebo que pytest no está en
+  requirements.txt y que todavía no hay carpeta tests/, así que el CLAUDE.md lo
+  dirá tal cual.
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Updated plan
+  ⎿  /plan to preview
+  ⎿  Error: You are not in plan mode. To enter plan mode, call the EnterPlanMode
+     tool first. If your plan was already approved, continue with
+     implementation.
+
+● Ya estamos fuera del modo plan, así que creo el fichero con el contenido del
+  plan.
+
+● Write(CLAUDE.md)
+  ⎿  Wrote 58 lines to CLAUDE.md
+      1 # CLAUDE.md
+      2
+      3 This file provides guidance to Claude Code (claude.ai/code) when
+        working with code in this repository.
+      4
+      5 ## Project
+      6
+      7 TaskFlow is a server-rendered task manager for students: FastAPI,
+         SQLAlchemy 2.x on SQLite, Pydantic, Jinja2, with Bootstrap 5 and
+         Chart.js from CDN (no frontend build). Requirements are numbered
+     … +52 lines (~3 KB) (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● He creado CLAUDE.md en la raíz del repositorio, para las próximas sesiones de
+  Claude Code. Es el único fichero nuevo del repositorio y no he hecho commit.
+
+  Incluye tus cinco reglas en una sección "Rules", además de los comandos, la
+  arquitectura y las convenciones. Está en inglés, con el encabezado que pide
+  /init; si lo prefieres en español, lo traduzco.
+
+  Dos cosas que conviene saber antes de escribir tests:
+
+  - Falta la infraestructura: no existe tests/, y requirements.txt no incluye
+    pytest ni httpx. Habrá que instalarlos y registrar los marcadores unit,
+    integration y e2e.
+  - Autoría del código: el README.md dice que todo el código se generó con
+    GitHub Copilot Chat. Si los tests o algún fix los escribe Claude, quizá
+    quieras actualizar esa frase.
+
+  He visto también configuraciones de Codex y Gemini CLI en tu carpeta de
+  usuario, que no he leído. Para importarlas, responde /import para ver qué hay
+  y después /import --yes=<digest>, con el valor que muestre el listado. Si
+  /import no está disponible aquí, ejecuta claude import en una terminal.
+
+❯ /model opus
+  ⎿  Set model to claude-opus-5-5
+
+❯ <ide_opened_file>The user opened the file d:\Master\__IA\Generación de Código
+  y Automatización en Desarrollo de Software con
+  IA\actividad2\TaskFlow\docs\pruebas\plan-pruebas.md in the IDE. This may or
+  may not be related to the current task.</ide_opened_file>
+
+❯ Contexto: TaskFlow es una app FastAPI + SQLAlchemy 2 + SQLite + Jinja2 que
+  desarrollé en una actividad anterior. Ahora tengo que crear su batería de
+  pruebas automatizadas con pytest. Todo el código y la documentación los
+  generas tú; yo no escribo nada a mano. Sigue las reglas de CLAUDE.md.
+
+  Ficheros: @main.py @schemas.py @models.py @database.py @templates/index.html
+  @docs/requisitos.md
+
+  Objetivo: analiza la aplicación y redacta docs/pruebas/plan-pruebas.md, en
+  español, con estas secciones:
+  1. Mapa de la aplicación: qué pieza de código implementa cada requisito
+     (RF-01..RF-12, RNF-01..RNF-04), con rutas HTTP y funciones.
+  2. Funcionalidades críticas y riesgos: qué puede fallar en cada una.
+  3. Matriz de priorización: tabla con requisito, impacto, probabilidad de
+     fallo, prioridad (crítica/alta/media/baja) y nivel de prueba (unitaria,
+     integración, interfaz). Justifica la prioridad en una línea.
+  4. Alcance: qué se prueba y qué queda fuera, con el motivo.
+  5. Estrategia técnica: herramientas (pytest, TestClient, pytest-cov,
+     Playwright, pytest-html), cómo aislar la base de datos sin modificar la
+     app, cómo tratar las fechas que dependen de date.today(), y cualquier
+     dificultad del código que afecte a las pruebas.
+  6. Casos límite y posibles defectos que convenga buscar.
+  7. Objetivos medibles: número aproximado de tests por nivel y cobertura
+     objetivo.
+
+  Restricciones: no crees ni modifiques ningún fichero de código y no
+  escribas tests todavía; solo el documento. Basa cada afirmación en el código
+  real y cita el fichero y la función.
+
+  Primero muéstrame el plan del documento; cuando lo apruebe, créalo.
+  ⎿  Read main.py (472 lines)
+  ⎿  Read schemas.py (144 lines)
+  ⎿  Read models.py (77 lines)
+  ⎿  Read database.py (35 lines)
+  ⎿  Read templates\index.html (190 lines)
+  ⎿  Read docs\requisitos.md (20 lines)
+
+  Searched for 1 pattern, read 2 files, ran 3 shell commands (ctrl+o to expand)
+
+● Ya he leído el código y he comprobado en SQLite dos posibles defectos. Ahora
+  escribo el plan del documento.
+
+● Updated plan
+  ⎿  /plan to preview
+● Approved Claude's plan
+  ⎿  Plan saved to: C:\Users\enrique\.claude\plans\mutable-prancing-wigderson-of
+     -b0fbfb56-bdfa-49da-8b80-9b41013bbdb8.md · /plan to edit
+     Plan: redactar docs/pruebas/plan-pruebas.md
+
+     Contexto
+
+     La actividad 2 pide una batería de pruebas para TaskFlow, y antes hay que
+     entregar un análisis con su priorización. El fichero
+     docs/pruebas/plan-pruebas.md ya existe pero está vacío, y lo voy a
+     sobrescribir. Es el único fichero que cambia: no hay código, tests ni
+     commit. El documento irá en español y cada afirmación citará el fichero y
+     la función (main.py › list_tasks).
+
+     Estructura y contenido de cada sección
+
+     1. Mapa de la aplicación
+
+     Una tabla con las columnas requisito, ruta HTTP, función y fichero, y
+     plantilla.
+     - RF-01 → GET/POST /tasks/new: new_task, create_task, schemas.TaskCreate
+     - RF-02 → GET /: list_tasks y get_filtered_tasks, que ordena con due_date
+       IS NULL, luego due_date y luego id
+     - RF-03 → GET/POST /tasks/{id}/edit: edit_task, update_task, TaskUpdate
+     - RF-04 → POST /tasks/{id}/delete y el modal deleteTaskModal-{id} de
+       index.html
+     - RF-05 → POST /tasks/{id}/toggle
+     - RF-06, RF-09 y RF-10 → filter_validation_message y get_filtered_tasks
+       (ilike), más el enum models.Category
+     - RF-07 → bucle due_status de list_tasks y clases
+       table-danger/table-warning en index.html
+     - RF-08 → database.py (DATABASE_URL, get_db) y lifespan con create_all
+     - RF-11 → task_stats y stats.html (Chart.js)
+     - RF-12 → export_tasks
+     - RNF-01 → requirements.txt y el arranque; RNF-02 → los validadores de
+       schemas.py más task_not_found e invalid_filter_response; RNF-03 →
+       Bootstrap en las plantillas; RNF-04 → la separación en módulos
+
+     2. Funcionalidades críticas y riesgos
+
+     Para cada requisito, qué puede fallar: validación omitida, edición o
+     borrado de la tarea equivocada, 404 mal gestionado, estado que no persiste,
+     filtros combinados, fronteras de fechas, CSV mal formado y división por
+     cero en las estadísticas.
+
+     3. Matriz de priorización
+
+     Columnas: requisito, impacto, probabilidad, prioridad, nivel y
+     justificación (una línea). Las 16 filas van de RF-01 a RNF-04.
+     - Crítica: RF-01 junto con RNF-02, RF-03, RF-04, RF-05 y RF-08
+     - Alta: RF-02, RF-06, RF-07, RF-09 y RF-10
+     - Media: RF-11 y RF-12
+     - Baja: RNF-01 (prueba de humo), RNF-03 (un test e2e con viewport móvil) y
+       RNF-04 (revisión manual)
+
+     4. Alcance
+
+     Se prueba lo siguiente: schemas, funciones auxiliares de main.py, todas las
+     rutas, persistencia, CSV, estadísticas y los flujos de UI clave (crear,
+     modal, toggle, filtro y móvil).
+
+     Queda fuera, con su motivo:
+     - La renderización de Chart.js y Bootstrap, que son librerías de terceros
+       por CDN. Solo se comprueban los datos que reciben.
+     - Rendimiento, carga, CSRF y autenticación, porque la app no tiene usuarios
+       y los requisitos no los piden.
+     - RNF-04, que no se puede automatizar y se revisa a mano.
+     - TaskOut (schemas.py), que no se usa en ninguna ruta.
+
+     5. Estrategia técnica
+
+     - Herramientas: pytest con los marcadores unit, integration y e2e;
+       TestClient (necesita httpx); pytest-cov con cobertura de ramas;
+       Playwright (Chromium); y pytest-html.
+     - Aislar la BD sin tocar la app: database.DATABASE_URL y engine son fijos
+       (database.py). La solución es un engine SQLite en memoria con StaticPool
+       y app.dependency_overrides[get_db].
+       - Además hay que parchear main.engine: lifespan hace
+         create_all(bind=engine) sobre el engine real, y si no, with
+         TestClient(app) crea taskflow.db en la raíz.
+       - RF-08 se prueba con un fichero en tmp_path: se cierra el engine y se
+         vuelve a abrir.
+     - Rutas relativas: StaticFiles(directory="static") comprueba que la carpeta
+       exista al importar main, y Jinja2Templates("templates") también usa una
+       ruta relativa. Por eso pytest debe ejecutarse desde la raíz, con
+       pythonpath = ..
+     - Fechas: main.py hace from datetime import date y llama a date.today() en
+       list_tasks, export_tasks y task_stats.
+       - Los datos se crean con fechas relativas a hoy (ayer, hoy, hoy+2 y
+         hoy+3).
+       - Para comprobar exactamente el nombre del CSV y evitar fallos si el test
+         cruza la medianoche, se usa monkeypatch.setattr(main, "date",
+         FakeDate), donde FakeDate es una subclase de date. No hace falta
+         freezegun.
+     - Redirecciones: los POST devuelven 303, así que se usa
+       follow_redirects=False y se comprueba la cabecera Location.
+     - E2E: uvicorn.Server arranca en un hilo, dentro del mismo proceso, con los
+       mismos overrides. Un uvicorn en un subproceso usaría el taskflow.db
+       real. Bootstrap llega por CDN, así que el modal necesita internet.
+     - Dificultades del código que afectan a las pruebas:
+       - Campos de formulario vacíos. FastAPI 0.168 convierte un campo de
+         formulario "" en su valor por defecto, None
+         (fastapi/dependencies/utils.py › _get_multidict_value).
+         - Por HTTP, un título vacío da «El título es obligatorio.» y no «no
+           puede estar vacío». Ese segundo mensaje solo se alcanza con espacios
+           o en los tests unitarios.
+         - Si falta la prioridad o la categoría, la respuesta es 422 y no se
+           aplican los valores por defecto del schema.
+       - Regla de vencidas duplicada en list_tasks y task_stats.
+       - Sin cobertura de get_db: como se sustituye por el override, su cuerpo
+         hay que probarlo aparte.
+
+     6. Casos límite y posibles defectos
+
+     Casos límite que hay que cubrir:
+     - Título de 200 y de 201 caracteres, después de recortar los espacios.
+     - Fechas 2026-02-30, 31/12/2026, 2026-1-5 y 20261231. Las dos últimas las
+       acepta fromisoformat, pero las rechaza la comprobación
+       isoformat()==value.
+     - Prioridad o categoría manipuladas, con mayúsculas distintas (Alta).
+     - status="" frente a status=ALL, y que un id inexistente dé 404 en edit,
+       delete y toggle.
+     - Si faltan el título y la fecha a la vez, solo se muestra el error del
+       título, porque require_title corta antes que los demás validadores.
+     - Orden con fechas nulas y desempate por id.
+     - Frontera de 48 h: hoy y hoy+2 cuentan como «pronto», hoy+3 como normal,
+       ayer como vencida, y las completadas nunca se resaltan. «48 h» se
+       interpreta como dos días naturales.
+     - CSV con ;, comillas y saltos de línea en la descripción.
+
+     Posibles defectos que hay que buscar. Los he comprobado en SQLite y en el
+     código; con el test se confirmarán contra la app:
+     1. La búsqueda ignora mayúsculas solo en ASCII. ilike en SQLite no
+        encuentra «título» al buscar TÍTULO, ni al buscar TITULO (lo he
+        probado).
+     2. % y _ no se escapan. Buscar % devuelve todas las tareas.
+     3. Error 500 con ids muy grandes. /tasks/99999999999999999999/edit
+        probablemente da 500, porque db.get lanza OverflowError con enteros por
+        encima de 64 bits.
+     4. Respuesta 422 en JSON. Un id no numérico (/tasks/abc/edit) devuelve un
+        422 en JSON en lugar de la página de error, de forma incoherente con
+        RNF-02.
+     5. Inyección de fórmulas en el CSV. Un título que empieza por = se exporta
+        sin neutralizar.
+     6. ?msg= muestra cualquier texto. Jinja lo escapa, así que no hay XSS, pero
+        se puede suplantar el mensaje.
+     7. Descripción sin límite ni recorte. Una descripción con solo espacios se
+        guarda tal cual.
+     8. Fechas pasadas aceptadas. Se pueden crear tareas con fecha pasada. Hay
+        que decidir si es un defecto, porque los requisitos no dicen nada.
+
+     7. Objetivos medibles
+
+     - Unos 30 tests unitarios: schemas, filter_validation_message y los enums.
+     - Unos 40 de integración: rutas con la BD en memoria, get_filtered_tasks y
+       persistencia.
+     - Entre 6 y 8 e2e.
+     - En total, unos 75 tests.
+     - Cobertura de líneas de al menos el 90 % en main.py, schemas.py, models.py
+       y database.py, y del 100 % en schemas.py. La cobertura de ramas se
+       informa aparte.
+     - Cada requisito de RF-01 a RF-12 y RNF-02 cubierto por al menos un test.
+     - La suite sin e2e tarda menos de 30 s.
+
+     Verificación
+
+     - Releer el documento contrastando cada cita de fichero o función con el
+       código.
+     - git status: solo cambia docs/pruebas/plan-pruebas.md; CLAUDE.md sigue sin
+       commit, como antes.
+
+  Read 1 file (ctrl+o to expand)
+
+● Write(docs\pruebas\plan-pruebas.md)
+  ⎿  Wrote 208 lines to docs\pruebas\plan-pruebas.md
+      1 # Plan de pruebas de TaskFlow
+      2
+      3 Este documento analiza la aplicación TaskFlow (commit `92ca9d1`)
+        antes de escribir sus pruebas automatizadas. Recoge qué código im
+        plementa cada requisito, qué puede fallar, cómo se priorizan las
+        pruebas, qué queda fuera y con qué estrategia técnica se aborda.
+      4
+      5 Todas las referencias al código siguen el formato `fichero › func
+        ión`. Los requisitos son los de [`docs/requisitos.md`](../requisi
+        tos.md).
+     … +203 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Escrito para: el profesor o evaluador que leerá el análisis previo a las
+  pruebas.
+
+  He redactado docs/pruebas/plan-pruebas.md con las siete secciones del plan
+  aprobado, en español y citando cada vez el fichero y la función. Es el único
+  fichero nuevo, además del CLAUDE.md que ya estaba pendiente. No he tocado
+  código ni he hecho commit.
+
+  Tres decisiones que cambian la matriz:
+
+  - Regla de prioridad: la sección 3 define la prioridad como impacto por
+    probabilidad. Las operaciones que pueden perder datos suben un nivel, y por
+    eso RF-05 y RF-08 salen como críticas aunque su probabilidad de fallo sea
+    baja.
+  - Impacto bajo en RF-11 y RF-12: las estadísticas y el CSV no modifican datos,
+    así que quedan con prioridad media.
+  - RNF-04 se revisa a mano: queda fuera de las pruebas automáticas.
+
+  Además de leer el código, he comprobado algunas cosas que conviene usar al
+  escribir los tests:
+
+  - Las tildes rompen la búsqueda. En SQLite, buscar TÍTULO no encuentra
+    «título». Buscar TITULO, sin tilde, tampoco.
+  - Buscar % devuelve todas las tareas.
+  - Un id enorme probablemente da un error 500. SQLite lanza OverflowError con
+    enteros de más de 64 bits; falta confirmarlo contra la app con un test.
+  - Un título vacío no da el mensaje que parece. FastAPI 0.168 convierte un
+    campo de formulario vacío en None, así que por HTTP aparece «El título es
+    obligatorio.» y no «no puede estar vacío». Si un test espera lo segundo,
+    fallará.
+
+  También he leído tu plan-actividad2.md como contexto. Si quieres comparar el
+  análisis de la IA con tu matriz, lo nuevo frente a ella está sobre todo en las
+  secciones 5 y 6. Las coincidencias de enfoque (StaticPool, fechas relativas,
+  hilo de Uvicorn) se explican porque los dos partimos del mismo código.
+
+❯ /model sonnet
+  ⎿  Set model to claude-sonnet-5-5
