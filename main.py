@@ -2,17 +2,19 @@
 """Aplicación web de TaskFlow y gestión de tareas."""
 
 from contextlib import asynccontextmanager
-from typing import Annotated
+from datetime import date, timedelta
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Form, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from database import Base, engine, get_db
-from models import Task
+from models import Category, Priority, Task
 from schemas import TaskCreate, TaskUpdate
 
 
@@ -46,12 +48,40 @@ def task_not_found(request: Request):
 def list_tasks(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
+    status: Literal["", "all", "pending", "completed"] = "all",
+    priority: Literal["", "alta", "media", "baja"] = "",
+    category: Literal["", "Universidad", "Trabajo", "Personal"] = "",
+    q: str = "",
     msg: str | None = None,
 ):
-    """Muestra las tareas ordenadas por fecha, dejando las que no tienen fecha al final."""
+    """Muestra las tareas filtradas y ordenadas por fecha límite."""
+    selected_status = status or "all"
+    search_text = q.strip()
+
+    query = db.query(Task)
+
+    if selected_status == "pending":
+        query = query.filter(Task.completed.is_(False))
+    elif selected_status == "completed":
+        query = query.filter(Task.completed.is_(True))
+
+    if priority:
+        query = query.filter(Task.priority == Priority(priority))
+
+    if category:
+        query = query.filter(Task.category == Category(category))
+
+    if search_text:
+        search_pattern = f"%{search_text}%"
+        query = query.filter(
+            or_(
+                Task.title.ilike(search_pattern),
+                Task.description.ilike(search_pattern),
+            )
+        )
+
     tasks = (
-        db.query(Task)
-        .order_by(
+        query.order_by(
             Task.due_date.is_(None),
             Task.due_date.asc(),
             Task.id.asc(),
@@ -59,10 +89,40 @@ def list_tasks(
         .all()
     )
 
+    today = date.today()
+    soon_limit = today + timedelta(days=2)
+    due_status: dict[int, str] = {}
+
+    for task in tasks:
+        if task.completed or task.due_date is None:
+            continue
+        if task.due_date < today:
+            due_status[task.id] = "overdue"
+        elif task.due_date <= soon_limit:
+            due_status[task.id] = "soon"
+
+    filters_active = (
+        selected_status != "all"
+        or bool(priority)
+        or bool(category)
+        or bool(search_text)
+    )
+
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={"tasks": tasks, "msg": msg},
+        context={
+            "tasks": tasks,
+            "msg": msg,
+            "status": selected_status,
+            "priority": priority,
+            "category": category,
+            "q": search_text,
+            "priorities": list(Priority),
+            "categories": list(Category),
+            "due_status": due_status,
+            "filters_active": filters_active,
+        },
     )
 
 

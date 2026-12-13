@@ -12,6 +12,54 @@
         <a class="btn btn-primary" href="/tasks/new">Nueva tarea</a>
     </div>
 
+    <form class="row g-3 align-items-end mb-4" action="/" method="get">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="q">Buscar</label>
+            <input
+                class="form-control"
+                id="q"
+                name="q"
+                type="search"
+                value="{{ q }}"
+                placeholder="Título o descripción"
+            >
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+            <label class="form-label" for="status">Estado</label>
+            <select class="form-select" id="status" name="status">
+                <option value="all"{% if status == "all" %} selected{% endif %}>Todas</option>
+                <option value="pending"{% if status == "pending" %} selected{% endif %}>Pendientes</option>
+                <option value="completed"{% if status == "completed" %} selected{% endif %}>Completadas</option>
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+            <label class="form-label" for="priority">Prioridad</label>
+            <select class="form-select" id="priority" name="priority">
+                <option value=""{% if not priority %} selected{% endif %}>Todas</option>
+                {% for option in priorities %}
+                    <option value="{{ option.value }}"{% if priority == option.value %} selected{% endif %}>
+                        {{ option.value|capitalize }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+            <label class="form-label" for="category">Categoría</label>
+            <select class="form-select" id="category" name="category">
+                <option value=""{% if not category %} selected{% endif %}>Todas</option>
+                {% for option in categories %}
+                    <option value="{{ option.value }}"{% if category == option.value %} selected{% endif %}>
+                        {{ option.value }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-md-9 d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit">Aplicar filtros</button>
+            <a class="btn btn-outline-secondary" href="/">Limpiar filtros</a>
+        </div>
+    </form>
+
     {% if tasks %}
         <div class="table-responsive">
             <table class="table table-hover align-middle task-table">
@@ -27,7 +75,7 @@
                 </thead>
                 <tbody>
                     {% for task in tasks %}
-                        <tr{% if task.completed %} class="text-secondary"{% endif %}>
+                        <tr{% if task.completed %} class="text-secondary"{% elif due_status.get(task.id) == "overdue" %} class="table-danger"{% elif due_status.get(task.id) == "soon" %} class="table-warning"{% endif %}>
                             <th scope="row" class="task-title{% if task.completed %} text-decoration-line-through{% endif %}">
                                 {{ task.title }}
                             </th>
@@ -44,6 +92,11 @@
                             <td>
                                 {% if task.due_date %}
                                     {{ task.due_date.strftime("%d/%m/%Y") }}
+                                    {% if due_status.get(task.id) == "overdue" %}
+                                        <span class="badge text-bg-danger">Vencida</span>
+                                    {% elif due_status.get(task.id) == "soon" %}
+                                        <span class="badge text-bg-warning">Vence pronto</span>
+                                    {% endif %}
                                 {% else %}
                                     <span class="text-secondary">Sin fecha</span>
                                 {% endif %}
@@ -117,6 +170,12 @@
                 </div>
             </div>
         {% endfor %}
+    {% elif filters_active %}
+        <div class="empty-state text-center rounded-3 p-5">
+            <h2 class="h5">No hay tareas que coincidan con los filtros</h2>
+            <p class="text-secondary mb-3">Prueba otros criterios o limpia los filtros.</p>
+            <a class="btn btn-outline-secondary" href="/">Limpiar filtros</a>
+        </div>
     {% else %}
         <div class="empty-state text-center rounded-3 p-5">
             <h2 class="h5">Todavía no tienes tareas</h2>
