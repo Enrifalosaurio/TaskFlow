@@ -59,5 +59,5 @@ y proponme el mensaje de commit.
 - **¿Funcionó a la primera?:** sí. El plan se aprobó sin cambios y los tests pasaron en la primera ejecución.
 - **Iteraciones automáticas:** ninguna sobre el código. Durante la planificación, un comando de exploración terminó con código 1 sin afectar al resultado.
 - **Cambios que rechacé y motivo:** ninguno.
-- **Commit:** pendiente. Mensaje propuesto: `test: añadir fixtures base y test de humo (prompt-02)`.
-- **Decisión (propuesta, pendiente de confirmar):** aceptar las fixtures y pasar a escribir las pruebas unitarias.
+- **Commit:** `b65d824` «test: añadir fixtures base y test de humo (prompt-02)».
+- **Decisión (confirmada por mí):** aceptar las fixtures y pasar a escribir las pruebas unitarias.

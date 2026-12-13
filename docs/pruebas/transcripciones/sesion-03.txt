@@ -1,0 +1,234 @@
+
+❯ /clear
+
+❯ <ide_opened_file>The user opened the file d:\Master\__IA\Generación de Código
+  y Automatización en Desarrollo de Software con
+  IA\actividad2\plan-actividad2.md in the IDE. This may or may not be related
+  to the current task.</ide_opened_file>
+
+❯ Sigue las reglas de @CLAUDE.md y la sección 6 de
+  @docs/pruebas/plan-pruebas.md.
+
+  Mantenimiento: en docs/pruebas/prompts/prompt-02.md pon el commit real
+  (git log -1) y marca la decisión como confirmada por mí.
+
+  Objetivo: crea tests/unit/test_schemas.py con pruebas unitarias de TaskCreate
+  y TaskUpdate (@schemas.py, @models.py). Casos obligatorios:
+  - Título: ausente, None, "", "   ", no texto (123), con espacios alrededor
+    (se recorta), 200 caracteres (válido) y 201 (inválido), y 200 caracteres
+    más espacios alrededor (válido tras recortar).
+  - Prioridad y categoría: cada valor válido, valor inválido, mayúsculas
+    distintas ("Alta", "personal"), None, y el valor por defecto si no se
+  pasan.
+  - Fecha: "2026-12-31" válida, objeto date, objeto datetime (se queda la
+    fecha), "" y None -> None; inválidas "2026-02-30", "31/12/2026", "2026-1-5"
+    y "20261231".
+  - Descripción: texto, "" -> None, None, no texto; y documenta con un test que
+    "   " se guarda tal cual (posible defecto 7 del plan).
+  - Errores combinados: sin título y con fecha inválida, solo aparece el error
+    del título.
+  - TaskUpdate se comporta igual que TaskCreate (parametriza por la clase).
+    En cada error, comprueba el mensaje en español exacto de schemas.py.
+
+  Restricciones: pytestmark = pytest.mark.unit; ni base de datos ni cliente
+  HTTP; usa pytest.mark.parametrize con ids legibles; docstring de una línea
+  con el requisito (RF-01, RF-03, RF-10, RNF-02). No modifiques schemas.py: si
+  un test revela un comportamiento raro, detente y explícamelo.
+
+  Terminado cuando: "python -m pytest tests/unit -v" pase entero, y
+  "python -m pytest tests/unit --cov=schemas --cov-report=term-missing"
+  muestre la cobertura de schemas.py (objetivo 100 %). Enséñame ambas salidas.
+
+  Al final, redacta docs/pruebas/prompts/prompt-03.md con la misma plantilla y
+  proponme el commit.
+  ⎿  Read CLAUDE.md (59 lines)
+  ⎿  Read docs\pruebas\plan-pruebas.md (208 lines)
+  ⎿  Read models.py (77 lines)
+
+  Searched for 1 pattern, read 7 files, ran 3 shell commands (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Approved Claude's plan
+  ⎿  Plan saved to: C:\Users\enrique\.claude\plans\pasted-content-id-2317-sigue-
+     linear-treehouse-of-e1fb5178-e749-4c87-a380-e713d985ddc1.md · /plan to edit
+     Plan: pruebas unitarias de TaskCreate / TaskUpdate (prompt-03)
+
+     Contexto
+
+     Siguiente paso del plan de pruebas tras las fixtures (commit b65d824):
+     cubrir toda la validación de schemas.py (RF-01, RF-03, RF-10, RNF-02) y
+     cerrar el registro del prompt 02. No se toca la app.
+
+     Aviso antes de empezar: errores combinados
+
+     He ejecutado los casos contra schemas.py sin escribir nada. Todos se
+     comportan como pides, salvo un matiz:
+
+     ┌───────────────────────┬────────────────────────────────────────────┐
+     │  Entrada con fecha    │       Errores que devuelve el schema       │
+     │       inválida        │                                            │
+     ├───────────────────────┼────────────────────────────────────────────┤
+     │ Sin title, o          │ solo «El título es obligatorio.»           │
+     │ title=None            │                                            │
+     ├───────────────────────┼────────────────────────────────────────────┤
+     │ title="" o "   "      │ dos: «El título no puede estar vacío.» y   │
+     │                       │ el de la fecha                             │
+     └───────────────────────┴────────────────────────────────────────────┘
+
+     La causa es que require_title (validador de modelo) corta solo si el título
+     falta o es None. Con "   " falla el validador de campo y Pydantic sigue
+     validando los demás. No lo considero un defecto: es lo normal mostrar un
+     error por campo. Por HTTP, un título "" llega como None (plan, sección 5).
+
+     Propuesta: probar ambos comportamientos tal como son. Si prefieres tratarlo
+     como defecto, rechaza el plan y dímelo.
+
+     Cambios
+
+     1. docs/pruebas/prompts/prompt-02.md
+
+     - Commit: b65d824 «test: añadir fixtures base y test de humo (prompt-02)».
+     - «Decisión (confirmada por mí)», con la misma redacción que en
+       prompt-01.md.
+
+     2. tests/unit/test_schemas.py (nuevo)
+
+     - pytestmark = pytest.mark.unit; sin usar las fixtures de base de datos ni
+       el cliente.
+     - Fixture schema con params=[TaskCreate, TaskUpdate] e ids con el nombre de
+       la clase: todos los tests se ejecutan con las dos.
+     - Ayudante que devuelve la lista completa de (loc, msg) del
+       ValidationError, para comparar el mensaje exacto y comprobar que no hay
+       errores de más.
+     - Mensajes esperados escritos como literales, copiados de schemas.py.
+     - parametrize con ids legibles y docstring de una línea con el requisito.
+
+     Casos: todos los de tu lista (título, prioridad, categoría, fecha,
+     descripción con «   » como posible defecto 7, errores combinados), con los
+     valores válidos tomados de los enums de models.py.
+
+     Añadidos:
+     - 123 en prioridad, categoría y fecha: sin ellos no se cubren las ramas «no
+       es texto» y no se llega al 100 % con branch = True.
+     - El caso title="   " + fecha inválida de la tabla anterior.
+
+     Con las dos clases saldrán bastantes más casos que los ~30 unitarios
+     estimados en la sección 7.
+
+     3. docs/pruebas/prompts/prompt-03.md (nuevo)
+
+     Misma plantilla que los anteriores, con tu prompt exacto y los resultados
+     reales. Commit pendiente y decisión «propuesta, pendiente de confirmar».
+
+     Verificación (PowerShell, desde la raíz)
+
+     .\.venv\Scripts\Activate.ps1
+     python -m pytest tests/unit -v
+     python -m pytest tests/unit --cov=schemas --cov-report=term-missing
+     python -m pytest            # el test de humo sigue pasando
+     Test-Path .\taskflow.db     # False
+     git status --short
+     Te enseñaré las dos salidas pedidas. Si algún test revela otro
+     comportamiento raro, me detengo y te lo explico.
+
+     Commit propuesto (no lo haré sin que lo pidas)
+
+     test: añadir pruebas unitarias de TaskCreate y TaskUpdate (prompt-03)
+
+● Update(docs\pruebas\prompts\prompt-02.md)
+  ⎿  Added 2 lines, removed 2 lines
+      59  - **¿Funcionó a la primera?:** sí. El plan se aprobó sin cambio
+          s y los tests pasaron en la primera ejecución.
+      60  - **Iteraciones automáticas:** ninguna sobre el código. Durante
+           la planificación, un comando de exploración terminó con código
+           1 sin afectar al resultado.
+      61  - **Cambios que rechacé y motivo:** ninguno.
+      62 -- **Commit:** pendiente. Mensaje propuesto: `test: añadir fixtu
+         -res base y test de humo (prompt-02)`.                          
+      63 -- **Decisión (propuesta, pendiente de confirmar):** aceptar las
+         - fixtures y pasar a escribir las pruebas unitarias.            
+      62 +- **Commit:** `b65d824` «test: añadir fixtures base y test de h
+         +umo (prompt-02)».                                              
+      63 +- **Decisión (confirmada por mí):** aceptar las fixtures y pasa
+         +r a escribir las pruebas unitarias.                            
+
+● Write(tests\unit\test_schemas.py)
+  ⎿  Wrote 227 lines to tests\unit\test_schemas.py
+       1 # tests/unit/test_schemas.py
+       2 """Pruebas unitarias de la validación de TaskCreate y TaskUpdate
+         ."""
+       3
+       4 from datetime import date, datetime
+       5
+       6 import pytest
+       7 from pydantic import ValidationError
+       8
+       9 from models import Category, Priority
+     … +218 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Todo pasa. Falta el registro del prompt 03.
+
+● Write(docs\pruebas\prompts\prompt-03.md)
+  ⎿  Wrote 61 lines to docs\pruebas\prompts\prompt-03.md
+       1 # Prompt 03. Pruebas unitarias de TaskCreate y TaskUpdate
+       2
+       3 **Fecha:** 14/12/2026
+       4
+       5 **Herramienta y modelo:** Claude Code (extensión de VS Code), `c
+         laude-sonnet-5-5`, con modo plan.
+       6
+       7 ## Prompt exacto
+       8
+       9 ```text
+     … +52 lines (ctrl+o to expand)
+
+● Las 92 pruebas unitarias pasan y schemas.py queda cubierto al 100 %, en líneas
+  y en ramas. No he tocado la app y ningún test reveló un comportamiento raro
+  aparte del que ya te conté en el plan.
+
+  python -m pytest tests/unit -v (resumen; el listado completo está en la salida
+  del comando, más arriba):
+
+  collected 92 items
+  tests/unit/test_schemas.py::test_missing_title_is_required[TaskCreate-ausente]
+  PASSED [  1%]
+  ...
+  tests/unit/test_schemas.py::test_empty_title_reports_other_errors_too[TaskUpda
+  te-solo_espacios] PASSED [100%]
+  ======================== 92 passed, 1 warning in 0.11s
+  ========================
+
+  python -m pytest tests/unit --cov=schemas --cov-report=term-missing (añadí
+  -q):
+
+  Name         Stmts   Miss Branch BrPart  Cover   Missing
+  --------------------------------------------------------
+  schemas.py      87      0     30      0   100%
+  --------------------------------------------------------
+  TOTAL           87      0     30      0   100%
+  92 passed, 1 warning in 0.19s
+
+  El aviso es el de Starlette sobre httpx, que ya estaba anotado en el prompt
+  01. La suite completa da 95 passed y taskflow.db no se crea.
+
+  Cambios:
+  - test_schemas.py (tests/unit/test_schemas.py): nuevo. Cada test se ejecuta
+    con TaskCreate y TaskUpdate.
+  - prompt-02.md (docs/pruebas/prompts/prompt-02.md): commit b65d824 y decisión
+    confirmada.
+  - prompt-03.md (docs/pruebas/prompts/prompt-03.md): nuevo, con la decisión
+    pendiente de que la confirmes.
+
+  Commit propuesto (no lo he hecho):
+
+  git add tests/unit/test_schemas.py docs/pruebas/prompts/prompt-02.md
+  docs/pruebas/prompts/prompt-03.md
+  git commit -m "test: añadir pruebas unitarias de TaskCreate y TaskUpdate
+  (prompt-03)" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+
+  Si guardas la transcripción de esta sesión como en las anteriores
+  (sesion-03.txt), añádela al git add.
