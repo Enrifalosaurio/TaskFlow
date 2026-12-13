@@ -68,4 +68,4 @@ Primero muéstrame el plan del documento; cuando lo apruebe, créalo.
 - **Iteraciones automáticas:** en `/init`, el agente revisó su plan con tres ediciones tras el rechazo e intentó cerrar un modo plan en el que ya no estaba (error de herramienta, se recuperó solo). Un comando de exploración terminó con código 2 sin afectar al resultado. En el plan de pruebas no hubo correcciones.
 - **Cambios que rechacé y motivo:** el primer plan de `CLAUDE.md`, porque no incluía las reglas de trabajo (no tocar la app, marcadores, docstrings, PowerShell y formato de commit).
 - **Commit:** `d132067` «Set-Up para generar los tests con code.» (`CLAUDE.md`, `plan-pruebas.md` y la transcripción). No sigue el formato `test: ... (prompt-NN)`.
-- **Decisión (propuesta, pendiente de confirmar):** aceptar `CLAUDE.md` y el plan de pruebas como base de las siguientes iteraciones.
+- **Decisión (confirmada por mí):** aceptar `CLAUDE.md` y el plan de pruebas como base de las siguientes iteraciones.

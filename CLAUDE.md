@@ -18,11 +18,12 @@ This is coursework. `README.md` states that all code was generated with GitHub C
 
 ## Commands
 
-Run from the repository root (PowerShell, Python 3.11+):
+Run from the repository root (PowerShell; Python 3.11+ required, this machine uses 3.13):
 
-    py -3.11 -m venv .venv
+    py -3.13 -m venv .venv
     .\.venv\Scripts\Activate.ps1
-    pip install -r requirements.txt
+    pip install -r requirements-dev.txt     # requirements.txt alone to only run the app
+    playwright install chromium             # once, for the e2e tests
     uvicorn main:app --reload
 
 App at http://127.0.0.1:8000/. There is no linter or CI.
@@ -33,9 +34,9 @@ Tests (pytest):
     python -m pytest -m unit                           # one marker: unit, integration, e2e
     python -m pytest tests/test_file.py::test_name     # a single test
 
-`tests/` does not exist yet and `requirements.txt` includes no test dependencies. The first tests need pytest (plus httpx for FastAPI's `TestClient`) and the three markers registered in a pytest config.
+Tests live in `tests/unit`, `tests/integration` and `tests/e2e`. Test dependencies are pinned in `requirements-dev.txt`, `pytest.ini` registers the three markers (with `--strict-markers`), and `.coveragerc` configures branch coverage (`python -m pytest --cov`). The test strategy is in `docs/pruebas/plan-pruebas.md`.
 
-Tests must not touch `taskflow.db`: override `get_db` with a temporary database. The lifespan calls `create_all` on the real engine, so `with TestClient(app)` also needs `main.engine` patched.
+Tests must not touch `taskflow.db`: override `get_db` with a temporary database. The lifespan calls `create_all` on the real engine, so `with TestClient(app)` also needs `main.engine` patched. The fixtures in `tests/conftest.py` do this (`test_engine`, `db_session`, `client`); it also provides `make_task` and `fixed_today`.
 
 ## Architecture
 

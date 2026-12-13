@@ -1,0 +1,356 @@
+
+[Transcripción generada por Claude Code a partir del registro local de la sesión,
+ con el formato de /export. Se omiten el razonamiento interno y los mensajes del sistema.]
+
+❯ Sigue las reglas de @CLAUDE.md y la sección 5 de
+  @docs/pruebas/plan-pruebas.md.
+
+  Antes de nada, tareas de mantenimiento (sin tocar la app):
+  - En docs/pruebas/prompts/prompt-00.md y prompt-01.md marca la decisión como
+    confirmada por mí y pon los commits reales: d132067 y 48032f9.
+  - Actualiza CLAUDE.md: tests/ ya existe con requirements-dev.txt, pytest.ini
+    y .coveragerc; en este equipo se usa Python 3.13 (py -3.13).
+  - Añade .claude/settings.local.json a .gitignore.
+
+  Objetivo: crea tests/conftest.py con las fixtures base y un test de humo.
+  Fixtures:
+  - test_engine: SQLite en memoria con StaticPool y check_same_thread=False;
+    tablas creadas al inicio y borradas al final de cada test (scope function).
+  - db_session: sesión sobre test_engine que se cierra al terminar.
+  - client: parchea main.engine con monkeypatch, sustituye get_db con
+    app.dependency_overrides, usa "with TestClient(app)" y limpia los
+    overrides al terminar.
+  - make_task: factoría que crea y guarda una Task con valores por defecto
+    válidos, admite sobrescribir cualquier campo por kwargs y devuelve la tarea.
+  - fixed_today: sustituye main.date por una subclase de date cuyo today()
+    devuelve una fecha fija que el test pueda elegir.
+  Docstring en español en cada fixture.
+
+  Test de humo: tests/integration/test_smoke.py con 3 tests marcados
+  integration: GET / con BD vacía devuelve 200; una tarea creada con make_task
+  aparece en el listado; GET /static/css/styles.css devuelve 200. Cada test con
+  docstring que cite el requisito (RNF-01, RF-02).
+
+  Restricciones: no toques el código de la app. Si algo de la estrategia del
+  plan no funciona en la práctica, explícamelo antes de cambiar de enfoque.
+
+  Terminado cuando: "python -m pytest -v" pase los 3 tests, no se cree
+  taskflow.db en la raíz (compruébalo) y me enseñes la salida.
+
+  Al final, redacta docs/pruebas/prompts/prompt-02.md con la misma plantilla
+  y proponme el mensaje de commit.
+  ⎿  Read CLAUDE.md (58 lines)
+  ⎿  Read docs\pruebas\plan-pruebas.md (208 lines)
+
+  Read 5 files, ran 2 shell commands (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Approved Claude's plan
+  ⎿  Plan saved to:
+     C:\Users\enrique\.claude\plans\pasted-content-id-0aa7-sigue-floating-pebble-of-e28cac08-867c-4735-b78b-27421b329444.md
+     · /plan to edit
+     # Prompt 02: fixtures base y test de humo
+
+     ## Contexto
+     El entorno de pruebas ya está preparado (commit `48032f9`), pero no hay ni
+     `conftest.py` ni tests. Hay que crear las fixtures comunes, que aíslan la
+     app del `taskflow.db` real (sección 5 del plan de pruebas), y un test de
+     humo que demuestre que funcionan. No se toca el código de la app.
+
+     Estado comprobado: Python 3.13.14 en `.venv` con las dependencias
+     instaladas, no existe `taskflow.db`, y `.claude/settings.local.json` solo
+     está ignorado por el gitignore global.
+
+     ## 1. Mantenimiento
+     - `docs/pruebas/prompts/prompt-00.md`: decisión confirmada por ti. El
+     commit `d132067` ya figura.
+     - `docs/pruebas/prompts/prompt-01.md`: commit `48032f9` y decisión
+     confirmada por ti.
+     - `CLAUDE.md` (en inglés, como el resto del fichero): `py -3.13`, `pip
+     install -r requirements-dev.txt`, `playwright install chromium`. Sustituir
+     el párrafo "`tests/` does not exist yet" por la descripción de `tests/`,
+     `requirements-dev.txt`, `pytest.ini`, `.coveragerc` y las fixtures de
+     `conftest.py`.
+     - `.gitignore`: añadir `.claude/settings.local.json`.
+
+     ## 2. `tests/conftest.py`
+     Primera línea `# tests/conftest.py`, y docstring en español en cada
+     fixture.
+
+     | Fixture | Diseño |
+     |---|---|
+     | `test_engine` | `create_engine("sqlite://", poolclass=StaticPool,
+     connect_args={"check_same_thread": False})`; `Base.metadata.create_all` al
+     inicio; `drop_all` y `dispose` al final |
+     | `db_session` | `Session(test_engine)`, cerrada al terminar |
+     | `client` | `monkeypatch.setattr(main, "engine", test_engine)`; override
+     de `database.get_db` con **una sesión nueva por petición** (como en
+     producción); `with TestClient(app)`; `dependency_overrides.clear()` en
+     `finally` |
+     | `make_task` | factoría con `title="Tarea de prueba"`, sin descripción ni
+     fecha, `Priority.MEDIA`, `Category.PERSONAL`, `completed=False`; kwargs
+     sobrescriben; `add`, `commit`, `refresh`, devuelve la `Task` |
+     | `fixed_today` | devuelve una función `fijar(dia=date(2026, 1, 15))` que
+     hace `monkeypatch.setattr(main, "date", FakeDate)` (subclase de `date`) y
+     retorna `dia` |
+
+     Como `client` usa sesiones distintas de `db_session`, un test que modifique
+     datos por HTTP deberá llamar a `db_session.refresh()` o `expire_all()`
+     antes de comprobarlos. Lo anotaré en el docstring.
+
+     ## 3. `tests/integration/test_smoke.py`
+     Tres tests con `@pytest.mark.integration` y docstring con el requisito:
+     - `GET /` con la base de datos vacía devuelve 200 (RNF-01).
+     - Una tarea creada con `make_task` aparece en el listado (RF-02).
+     - `GET /static/css/styles.css` devuelve 200 (RNF-01).
+
+     ## 4. Verificación
+     ```powershell
+     Test-Path taskflow.db
+     .\.venv\Scripts\python.exe -m pytest -v
+     Test-Path taskflow.db
+     git status --short
+     ```
+     - Los 3 tests pasan y ambos `Test-Path` dan `False`. Te enseño la salida
+     completa.
+     - Se espera el aviso de Starlette sobre `httpx` (ya anotado en el prompt
+     01).
+     - `fixed_today` no la usa el test de humo, así que la compruebo con un
+     script temporal en el scratchpad, sin añadir tests al repositorio.
+     - Si algo de la estrategia del plan no funciona, paro y te lo explico antes
+     de cambiar de enfoque.
+
+     ## 5. Cierre
+     - Redactar `docs/pruebas/prompts/prompt-02.md` con la misma plantilla:
+     herramienta "Claude Code (app de escritorio)", `claude-sonnet-5-5`, modo
+     plan; commit pendiente y decisión propuesta pendiente de confirmar.
+     - Proponer el mensaje `test: añadir fixtures base y test de humo
+     (prompt-02)`. No hago el commit.
+
+● Update(docs\pruebas\prompts\prompt-00.md)
+  ⎿  Added 1 lines, removed 1 lines
+       - **Iteraciones automáticas:** en `/init`, el agente revisó su plan con
+         tres ediciones tras el rechazo e intentó cerrar un modo plan en el que
+         ya no estaba (error de herramienta, se recuperó solo). Un comando de
+         exploración terminó con código 2 sin afectar al resultado. En el plan
+         de pruebas no hubo correcciones.
+       - **Cambios que rechacé y motivo:** el primer plan de `CLAUDE.md`, porque
+         no incluía las reglas de trabajo (no tocar la app, marcadores,
+         docstrings, PowerShell y formato de commit).
+       - **Commit:** `d132067` «Set-Up para generar los tests con code.»
+         (`CLAUDE.md`, `plan-pruebas.md` y la transcripción). No sigue el
+         formato `test: ... (prompt-NN)`.
+      -- **Decisión (propuesta, pendiente de confirmar):** aceptar `CLAUDE.md` y
+        el plan de pruebas como base de las siguientes iteraciones.
+      +- **Decisión (confirmada por mí):** aceptar `CLAUDE.md` y el plan de
+        pruebas como base de las siguientes iteraciones.
+
+● Update(docs\pruebas\prompts\prompt-01.md)
+  ⎿  Added 2 lines, removed 2 lines
+       - **¿Funcionó a la primera?:** sí. El plan se aprobó sin cambios y la
+         instalación y la configuración no dieron errores.
+       - **Iteraciones automáticas:** durante la planificación, un comando quedó
+         esperando entrada y el agente lo detuvo y lo relanzó. Al verificar,
+         `--cov` no mostraba las columnas de ramas por no haber datos, y lo
+         comprobó importando los módulos.
+       - **Cambios que rechacé y motivo:** ninguno.
+      -- **Commit:** pendiente. Mensaje propuesto: `test: preparar entorno de
+        pruebas (prompt-01)`.
+      -- **Decisión (propuesta, pendiente de confirmar):** aceptar el entorno y
+        pasar a escribir las pruebas unitarias.
+      +- **Commit:** `48032f9` «test: preparar entorno de pruebas (prompt-01)».
+      +- **Decisión (confirmada por mí):** aceptar el entorno y pasar a escribir
+        las pruebas unitarias.
+
+  Read 2 files (ctrl+o to expand)
+
+● Update(.gitignore)
+  ⎿  Added 3 lines, removed 0 lines
+       report.html
+       test-results/
+       playwright-report/
+      +
+      +# Configuración local de Claude Code
+      +.claude/settings.local.json
+
+● Update(CLAUDE.md)
+  ⎿  Added 4 lines, removed 3 lines
+
+       ## Commands
+
+      -Run from the repository root (PowerShell, Python 3.11+):
+      +Run from the repository root (PowerShell; Python 3.11+ required, this
+        machine uses 3.13):
+
+      -    py -3.11 -m venv .venv
+      +    py -3.13 -m venv .venv
+           .\.venv\Scripts\Activate.ps1
+      -    pip install -r requirements.txt
+      +    pip install -r requirements-dev.txt     # requirements.txt alone to
+        only run the app
+      +    playwright install chromium             # once, for the e2e tests
+           uvicorn main:app --reload
+
+       App at http://127.0.0.1:8000/. There is no linter or CI.
+
+● Update(CLAUDE.md)
+  ⎿  Added 2 lines, removed 2 lines
+           python -m pytest -m unit                           # one marker:
+             unit, integration, e2e
+           python -m pytest tests/test_file.py::test_name     # a single test
+
+      -`tests/` does not exist yet and `requirements.txt` includes no test
+        dependencies. The first tests need pytest (plus httpx for FastAPI's
+        `TestClient`) and the three markers registered in a pytest config.
+      +Tests live in `tests/unit`, `tests/integration` and `tests/e2e`. Test
+        dependencies are pinned in `requirements-dev.txt`, `pytest.ini`
+        registers the three markers (with `--strict-markers`), and `.coveragerc`
+        configures branch coverage (`python -m pytest --cov`). The test strategy
+        is in `docs/pruebas/plan-pruebas.md`.
+
+      -Tests must not touch `taskflow.db`: override `get_db` with a temporary
+        database. The lifespan calls `create_all` on the real engine, so `with
+        TestClient(app)` also needs `main.engine` patched.
+      +Tests must not touch `taskflow.db`: override `get_db` with a temporary
+        database. The lifespan calls `create_all` on the real engine, so `with
+        TestClient(app)` also needs `main.engine` patched. The fixtures in
+        `tests/conftest.py` do this (`test_engine`, `db_session`, `client`); it
+        also provides `make_task` and `fixed_today`.
+
+       ## Architecture
+
+
+● Write(tests\conftest.py)
+  ⎿  Wrote 112 lines
+       1 # tests/conftest.py
+       2 """Fixtures comunes: base de datos aislada, cliente HTTP y datos de
+          prueba."""
+       3
+       4 from datetime import date
+       5
+       6 import pytest
+       7 from fastapi.testclient import TestClient
+       8 from sqlalchemy import create_engine
+       9 from sqlalchemy.orm import Session, sessionmaker
+      10 from sqlalchemy.pool import StaticPool
+     … +102 lines (ctrl+o to expand)
+
+● Write(tests\integration\test_smoke.py)
+  ⎿  Wrote 30 lines
+       1 # tests/integration/test_smoke.py
+       2 """Pruebas de humo: la aplicación arranca y sirve páginas y
+          estáticos."""
+       3
+       4 import pytest
+       5
+       6 pytestmark = pytest.mark.integration
+       7
+       8
+       9 def test_list_with_empty_database_returns_200(client):
+      10     """RNF-01: la aplicación arranca y muestra el listado sin
+         tareas."""
+     … +20 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(C:\Users\enrique\AppData\Local\Temp\claude\s\639146923979\scratchpad\test_tmp_fixed_today.py)
+  ⎿  Wrote 18 lines
+       1 from datetime import date, timedelta
+       2
+       3
+       4 def test_fixed_today_drives_app(client, make_task, fixed_today,
+          db_session):
+       5     today = fixed_today(date(2030, 3, 10))
+       6     make_task(title="ayer", due_date=today - timedelta(days=1))
+       7     make_task(title="pronto", due_date=today + timedelta(days=2))
+       8
+       9     page = client.get("/").text
+      10     assert "Vencida" in page and "Vence pronto" in page
+     … +8 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(docs\pruebas\prompts\prompt-02.md)
+  ⎿  Wrote 63 lines
+       1 # Prompt 02. Fixtures base y test de humo
+       2
+       3 **Fecha:** 13/12/2026
+       4
+       5 **Herramienta y modelo:** Claude Code (app de escritorio, pestaña
+          Code), `claude-sonnet-5-5`, con modo plan.
+       6
+       7 ## Prompt exacto
+       8
+       9 ```text
+      10 Sigue las reglas de @CLAUDE.md y la sección 5 de
+         @docs/pruebas/plan-pruebas.md.
+     … +53 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Las tres tareas de mantenimiento, las fixtures y el test de humo están hechos,
+  con los 3 tests en verde y sin `taskflow.db`. Ahora cierro con el resumen y el
+  mensaje de commit.
+
+● Los 3 tests pasan y no se crea `taskflow.db`, ni antes ni después de
+  ejecutarlos. No he tocado el código de la app, y la estrategia de la sección 5
+  funcionó sin cambios.
+
+  **Salida de `python -m pytest -v`** (con el Python del `.venv`; recorto la
+  cabecera):
+
+  ```text
+  taskflow.db antes: False
+  platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0
+  configfile: pytest.ini
+  testpaths: tests
+  collecting ... collected 3 items
+
+  tests/integration/test_smoke.py::test_list_with_empty_database_returns_200
+  PASSED [ 33%]
+  tests/integration/test_smoke.py::test_created_task_appears_in_list PASSED [
+  66%]
+  tests/integration/test_smoke.py::test_stylesheet_is_served PASSED
+  [100%]
+
+  ============================== warnings summary
+  ===============================
+  .venv\Lib\site-packages\fastapi\testclient.py:1
+    StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is
+    deprecated; install `httpx2` instead.
+
+  ======================== 3 passed, 1 warning in 0.15s
+  =========================
+  exit code: 0
+  taskflow.db despues: False
+  ```
+
+  **Cambios**
+  - **Fixtures y test de humo:** [conftest.py](tests/conftest.py) y
+  [test_smoke.py](tests/integration/test_smoke.py).
+  - **Mantenimiento:** [prompt-00.md](docs/pruebas/prompts/prompt-00.md),
+  [prompt-01.md](docs/pruebas/prompts/prompt-01.md), [CLAUDE.md](CLAUDE.md) y
+  [.gitignore](.gitignore). Tu configuración global de git ya ignoraba
+  `.claude/settings.local.json`; ahora también lo hace el repositorio.
+  - **Registro:** [prompt-02.md](docs/pruebas/prompts/prompt-02.md), con el
+  commit pendiente y la decisión por confirmar.
+
+  **A tener en cuenta**
+  - `client` abre una sesión nueva en cada petición, como la app real. Si un
+  test modifica datos por HTTP, debe llamar a `db_session.refresh()` antes de
+  comprobarlos.
+  - El test de humo no usa `fixed_today`, así que la comprobé con 2 tests
+  temporales fuera del repositorio, que pasaron.
+  - El aviso sobre `httpx` es el que ya estaba anotado en el prompt 01.
+
+  **Mensaje de commit propuesto**
+
+  ```text
+  test: añadir fixtures base y test de humo (prompt-02)
+
+  Incluye el mantenimiento de CLAUDE.md, .gitignore y el registro de prompts.
+
+  Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+  ```

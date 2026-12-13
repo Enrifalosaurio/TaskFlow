@@ -57,3 +57,6 @@ reports/
 report.html
 test-results/
 playwright-report/
+
+# Configuración local de Claude Code
+.claude/settings.local.json

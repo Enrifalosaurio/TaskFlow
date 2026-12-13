@@ -55,5 +55,5 @@ rechacé y motivo, commit, decisión. La 00 corresponde a la sesión piloto
 - **¿Funcionó a la primera?:** sí. El plan se aprobó sin cambios y la instalación y la configuración no dieron errores.
 - **Iteraciones automáticas:** durante la planificación, un comando quedó esperando entrada y el agente lo detuvo y lo relanzó. Al verificar, `--cov` no mostraba las columnas de ramas por no haber datos, y lo comprobó importando los módulos.
 - **Cambios que rechacé y motivo:** ninguno.
-- **Commit:** pendiente. Mensaje propuesto: `test: preparar entorno de pruebas (prompt-01)`.
-- **Decisión (propuesta, pendiente de confirmar):** aceptar el entorno y pasar a escribir las pruebas unitarias.
+- **Commit:** `48032f9` «test: preparar entorno de pruebas (prompt-01)».
+- **Decisión (confirmada por mí):** aceptar el entorno y pasar a escribir las pruebas unitarias.
