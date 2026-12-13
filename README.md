@@ -1,0 +1,144 @@
+# TaskFlow
+
+TaskFlow es una aplicación web para que estudiantes organicen sus tareas y entregas, consulten sus fechas límite y sigan su progreso.
+
+## Funcionalidades
+
+- **RF-01:** Crear tareas con título, descripción, prioridad y fecha límite.
+- **RF-02:** Listar las tareas ordenadas por fecha límite.
+- **RF-03:** Editar tareas existentes.
+- **RF-04:** Eliminar tareas con confirmación.
+- **RF-05:** Marcar tareas como completadas o pendientes.
+- **RF-06:** Filtrar por estado, prioridad y categoría.
+- **RF-07:** Resaltar tareas vencidas o que vencen en las próximas 48 horas.
+- **RF-08:** Guardar los datos en SQLite para conservarlos al reiniciar la aplicación.
+- **RF-09:** Buscar tareas por texto en el título y la descripción.
+- **RF-10:** Organizar tareas en las categorías Universidad, Trabajo y Personal.
+- **RF-11:** Consultar estadísticas de progreso y tareas por prioridad, con gráficos.
+- **RF-12:** Exportar tareas a un archivo CSV.
+
+## Stack tecnológico
+
+- Python 3.11 o superior
+- FastAPI y Uvicorn
+- SQLAlchemy 2.x y SQLite
+- Pydantic y `python-multipart`
+- Jinja2 (`Jinja2Templates`)
+- Bootstrap 5 por CDN
+- Chart.js por CDN para los gráficos
+
+Las dependencias de Python están fijadas en `requirements.txt`.
+
+## Requisitos previos
+
+- Python 3.11 o superior
+- Git
+
+## Instalación y ejecución
+
+### Windows (PowerShell)
+
+1. Clona el repositorio y entra en su carpeta:
+
+   ```powershell
+   git clone https://github.com/Enrifalosaurio/TaskFlow.git
+   cd TaskFlow
+   ```
+
+2. Crea y activa el entorno virtual:
+
+   ```powershell
+   py -3.11 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+3. Instala las dependencias:
+
+   ```powershell
+   pip install -r requirements.txt
+   ```
+
+4. Inicia la aplicación desde la raíz del repositorio:
+
+   ```powershell
+   uvicorn main:app --reload
+   ```
+
+### Linux y macOS
+
+1. Clona el repositorio y entra en su carpeta:
+
+   ```bash
+   git clone https://github.com/Enrifalosaurio/TaskFlow.git
+   cd TaskFlow
+   ```
+
+2. Crea y activa el entorno virtual:
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. Instala las dependencias:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Inicia la aplicación desde la raíz del repositorio:
+
+   ```bash
+   uvicorn main:app --reload
+   ```
+
+## URLs útiles
+
+Con el servidor en ejecución:
+
+- Aplicación: <http://127.0.0.1:8000/>
+- Documentación automática de FastAPI: <http://127.0.0.1:8000/docs>
+- Estadísticas: <http://127.0.0.1:8000/stats>
+
+## Estructura del proyecto
+
+```text
+TaskFlow/
+├── README.md                         # Guía del proyecto
+├── database.py                       # Configuración de SQLite y sesiones SQLAlchemy
+├── main.py                           # Aplicación FastAPI y rutas
+├── models.py                         # Modelos y opciones de tareas
+├── requirements.txt                  # Dependencias de Python
+├── schemas.py                        # Validación de datos con Pydantic
+├── taskflow.db                       # Base de datos SQLite local
+├── docs/
+│   ├── arquitectura.md               # Arquitectura de la aplicación
+│   ├── idea.md                       # Descripción e idea del proyecto
+│   ├── requisitos.md                 # Requisitos funcionales y no funcionales
+│   └── prompts/
+│       ├── prompt-01.md              # Conversación de generación 01
+│       ├── prompt-02.md              # Conversación de generación 02
+│       ├── prompt-03.md              # Conversación de generación 03
+│       ├── prompt-04.md              # Conversación de generación 04
+│       ├── prompt-05.md              # Conversación de generación 05
+│       ├── prompt-06.md              # Conversación de generación 06
+│       ├── prompt-07.md              # Conversación de generación 07
+│       ├── prompt-08.md              # Conversación de generación 08
+│       ├── prompt-09.md              # Conversación de generación 09
+│       ├── prompt-10.md              # Conversación de generación 10
+│       ├── prompt-11.md              # Conversación de generación 11
+│       └── prompt-12.md              # Conversación de generación 12
+├── static/
+│   └── css/
+│       └── styles.css                # Estilos propios
+└── templates/
+    ├── base.html                     # Plantilla base y navegación
+    ├── error.html                    # Página de error
+    ├── form.html                     # Formulario de tareas
+    ├── index.html                    # Listado y filtros de tareas
+    └── stats.html                    # Panel de estadísticas
+```
+
+## Generación del código
+
+Todo el código de TaskFlow se ha generado con **GitHub Copilot Chat en modo Ask**. Las conversaciones se encuentran en [`docs/prompts/`](docs/prompts/).
