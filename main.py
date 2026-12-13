@@ -5,7 +5,7 @@ import csv
 import io
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import Depends, FastAPI, Form, Request
 from fastapi.responses import RedirectResponse, Response
@@ -46,11 +46,47 @@ def task_not_found(request: Request):
     )
 
 
+def filter_validation_message(status: str, priority: str, category: str) -> str | None:
+    """Devuelve mensajes para los filtros de URL que no pertenecen a las opciones permitidas."""
+    errors = []
+
+    if status not in {"", "all", "pending", "completed"}:
+        errors.append(
+            "El estado no es válido. Usa all, pending o completed."
+        )
+
+    valid_priorities = {"", *(item.value for item in Priority)}
+    if priority not in valid_priorities:
+        errors.append("La prioridad no es válida. Usa alta, media o baja.")
+
+    valid_categories = {"", *(item.value for item in Category)}
+    if category not in valid_categories:
+        errors.append(
+            "La categoría no es válida. Usa Universidad, Trabajo o Personal."
+        )
+
+    return " ".join(errors) or None
+
+
+def invalid_filter_response(request: Request, message: str):
+    """Muestra un error legible cuando los filtros de URL no son válidos."""
+    return templates.TemplateResponse(
+        request=request,
+        name="error.html",
+        context={
+            "msg": None,
+            "error_title": "Filtros no válidos",
+            "error_message": message,
+        },
+        status_code=422,
+    )
+
+
 def get_filtered_tasks(
     db: Session,
-    status: Literal["", "all", "pending", "completed"],
-    priority: Literal["", "alta", "media", "baja"],
-    category: Literal["", "Universidad", "Trabajo", "Personal"],
+    status: str,
+    priority: str,
+    category: str,
     q: str,
 ) -> list[Task]:
     """Consulta las tareas aplicando los filtros del listado."""
@@ -93,13 +129,17 @@ def get_filtered_tasks(
 def list_tasks(
     request: Request,
     db: Annotated[Session, Depends(get_db)],
-    status: Literal["", "all", "pending", "completed"] = "all",
-    priority: Literal["", "alta", "media", "baja"] = "",
-    category: Literal["", "Universidad", "Trabajo", "Personal"] = "",
+    status: str = "all",
+    priority: str = "",
+    category: str = "",
     q: str = "",
     msg: str | None = None,
 ):
     """Muestra las tareas filtradas y ordenadas por fecha límite."""
+    filter_error = filter_validation_message(status, priority, category)
+    if filter_error:
+        return invalid_filter_response(request, filter_error)
+
     selected_status = status or "all"
     search_text = q.strip()
     tasks = get_filtered_tasks(db, status, priority, category, search_text)
@@ -143,13 +183,18 @@ def list_tasks(
 
 @app.get("/export.csv", name="export_tasks")
 def export_tasks(
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
-    status: Literal["", "all", "pending", "completed"] = "all",
-    priority: Literal["", "alta", "media", "baja"] = "",
-    category: Literal["", "Universidad", "Trabajo", "Personal"] = "",
+    status: str = "all",
+    priority: str = "",
+    category: str = "",
     q: str = "",
 ):
     """Descarga en CSV las tareas que coinciden con los filtros recibidos."""
+    filter_error = filter_validation_message(status, priority, category)
+    if filter_error:
+        return invalid_filter_response(request, filter_error)
+
     tasks = get_filtered_tasks(db, status, priority, category, q)
 
     output = io.StringIO(newline="")
