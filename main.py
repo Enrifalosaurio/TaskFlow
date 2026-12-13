@@ -126,6 +126,53 @@ def list_tasks(
     )
 
 
+@app.get("/stats", name="task_stats")
+def task_stats(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+):
+    """Calcula y muestra estadísticas de todas las tareas."""
+    tasks = db.query(Task).all()
+    total_tasks = len(tasks)
+    completed_tasks = sum(task.completed for task in tasks)
+    pending_tasks = total_tasks - completed_tasks
+    today = date.today()
+
+    overdue_tasks = sum(
+        not task.completed and task.due_date is not None and task.due_date < today
+        for task in tasks
+    )
+
+    completion_percentage = (
+        round(completed_tasks / total_tasks * 100, 1) if total_tasks else 0
+    )
+
+    priority_counts = {priority.value: 0 for priority in Priority}
+    category_counts = {category.value: 0 for category in Category}
+
+    for task in tasks:
+        priority_counts[task.priority.value] += 1
+        category_counts[task.category.value] += 1
+
+    return templates.TemplateResponse(
+        request=request,
+        name="stats.html",
+        context={
+            "total_tasks": total_tasks,
+            "completed_tasks": completed_tasks,
+            "pending_tasks": pending_tasks,
+            "overdue_tasks": overdue_tasks,
+            "completion_percentage": completion_percentage,
+            "priority_counts": priority_counts,
+            "category_counts": category_counts,
+            "status_chart_labels": ["Completadas", "Pendientes"],
+            "status_chart_data": [completed_tasks, pending_tasks],
+            "priority_chart_labels": list(priority_counts.keys()),
+            "priority_chart_data": list(priority_counts.values()),
+        },
+    )
+
+
 @app.get("/tasks/new", name="new_task")
 def new_task(request: Request):
     """Muestra el formulario para crear una tarea."""

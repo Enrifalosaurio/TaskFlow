@@ -1,0 +1,177 @@
+<!-- templates/stats.html -->
+{% extends "base.html" %}
+
+{% block title %}Estadísticas | TaskFlow{% endblock %}
+
+{% block content %}
+    <div class="mb-4">
+        <h1 class="h2 mb-1">Estadísticas</h1>
+        <p class="text-secondary mb-0">Resumen general de tus tareas.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-lg">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Total de tareas</h2>
+                    <p class="display-6 mb-0">{{ total_tasks }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Completadas</h2>
+                    <p class="display-6 text-success mb-0">{{ completed_tasks }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Pendientes</h2>
+                    <p class="display-6 mb-0">{{ pending_tasks }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Vencidas</h2>
+                    <p class="display-6 text-danger mb-0">{{ overdue_tasks }}</p>
+                    <p class="small text-secondary mb-0">Pendientes con fecha anterior a hoy</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">% completadas</h2>
+                    <p class="display-6 mb-0">{{ "%.1f"|format(completion_percentage) }}%</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if total_tasks %}
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-lg-6">
+                <section class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">Estado de las tareas</h2>
+                        <div style="max-width: 420px; margin: 0 auto;">
+                            <canvas id="statusChart" aria-label="Gráfico de tareas completadas y pendientes"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-12 col-lg-6">
+                <section class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">Tareas por prioridad</h2>
+                        <div style="min-height: 280px;">
+                            <canvas id="priorityChart" aria-label="Gráfico de tareas por prioridad"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-md-6">
+                <section class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">Recuento por prioridad</h2>
+                        <ul class="list-group list-group-flush">
+                            {% for priority, count in priority_counts.items() %}
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>{{ priority|capitalize }}</span>
+                                    <span class="badge text-bg-primary rounded-pill">{{ count }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </section>
+            </div>
+            <div class="col-12 col-md-6">
+                <section class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">Tareas por categoría</h2>
+                        <ul class="list-group list-group-flush">
+                            {% for category, count in category_counts.items() %}
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>{{ category }}</span>
+                                    <span class="badge text-bg-primary rounded-pill">{{ count }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            const statusLabels = {{ status_chart_labels|tojson }};
+            const statusData = {{ status_chart_data|tojson }};
+            const priorityLabels = {{ priority_chart_labels|tojson }};
+            const priorityData = {{ priority_chart_data|tojson }};
+
+            new Chart(document.getElementById("statusChart"), {
+                type: "doughnut",
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: statusData,
+                        backgroundColor: ["#198754", "#6c757d"],
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                        },
+                    },
+                },
+            });
+
+            new Chart(document.getElementById("priorityChart"), {
+                type: "bar",
+                data: {
+                    labels: priorityLabels.map(
+                        (priority) => priority.charAt(0).toUpperCase() + priority.slice(1)
+                    ),
+                    datasets: [{
+                        label: "Número de tareas",
+                        data: priorityData,
+                        backgroundColor: ["#dc3545", "#ffc107", "#198754"],
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0,
+                            },
+                        },
+                    },
+                    plugins: {
+                        legend: {
+                            display: false,
+                        },
+                    },
+                },
+            });
+        </script>
+    {% else %}
+        <div class="empty-state text-center rounded-3 p-5">
+            <h2 class="h5">Todavía no tienes tareas para mostrar</h2>
+            <p class="text-secondary mb-3">Cuando crees tareas, aquí aparecerán tus estadísticas.</p>
+            <a class="btn btn-primary" href="/tasks/new">Crear una tarea</a>
+        </div>
+    {% endif %}
+{% endblock %}
