@@ -1,0 +1,1 @@
+Se quiere desarrollar una aplicación web de gestion de tareas con persistencia en base de datos local, para que un estudiante organize entregas y tareas con prioridad y fecha límite, ver de un vistazo qué vence pronto y su progreso.
