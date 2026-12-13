@@ -1,0 +1,310 @@
+
+❯ /clear
+
+❯ <ide_opened_file>The user opened the file d:\Master\__IA\Generación de Código
+  y Automatización en Desarrollo de Software con
+  IA\actividad2\TaskFlow\docs\pruebas\transcripciones\sesion-piloto.txt in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ Sigue las reglas de @CLAUDE.md y la estrategia de
+  @docs/pruebas/plan-pruebas.md
+  (sección 5).
+
+  Objetivo: prepara el entorno de pruebas, sin escribir tests todavía.
+  1. Crea requirements-dev.txt que incluya "-r requirements.txt" y añada
+  pytest,
+     pytest-cov, httpx, pytest-playwright y pytest-html.
+  2. Instala esas dependencias en el .venv del proyecto y ejecuta
+     "playwright install chromium". Después fija en requirements-dev.txt las
+     versiones exactas que se hayan instalado.
+  3. Crea pytest.ini con testpaths = tests, pythonpath = ., los marcadores
+     unit, integration y e2e registrados con su descripción, y
+  --strict-markers.
+     Configura la cobertura (.coveragerc o sección en pytest.ini) para medir
+     main, schemas, models y database con ramas, excluyendo tests/ y .venv/.
+  4. Crea tests/__init__.py vacío y las carpetas tests/unit, tests/integration
+     y tests/e2e (con su __init__.py).
+  5. Añade a .gitignore los artefactos nuevos que falten (informes de
+     pytest-html, test-results/ de Playwright).
+
+  Restricciones: no toques el código de la app. Comandos para PowerShell.
+
+  Terminado cuando: "python -m pytest" se ejecute sin errores de configuración
+  (con "no tests ran") y "python -m pytest --markers" muestre los tres
+  marcadores. Enséñame la salida de ambos.
+  Al final, redacta también docs/pruebas/prompts/prompt-00.md y prompt-01.md
+  con
+  esta plantilla: título, fecha, herramienta y modelo, prompt exacto, resumen
+  de
+  la respuesta, ¿funcionó a la primera?, iteraciones automáticas, cambios que
+  rechacé y motivo, commit, decisión. La 00 corresponde a la sesión piloto
+  (/init y plan de pruebas): usa
+  @docs/pruebas/transcripciones/sesion-piloto.txt.
+  ⎿  Read CLAUDE.md (58 lines)
+  ⎿  Read docs\pruebas\plan-pruebas.md (208 lines)
+  ⎿  Read docs\pruebas\transcripciones\sesion-piloto.txt (356 lines)
+
+  Searched for 1 pattern, read 1 file, ran 4 shell commands (ctrl+o to expand)
+
+● Saco los datos de la sesión piloto para prompt-00.md; un comando mío se quedó
+  colgado, así que lo relanzo corregido, sin modificar nada en modo plan.
+  · summary
+
+● Stop Task
+  ⎿  cd "$HOME/.claude/projects/d--Master---IA-Generaci-n-de-C-digo-y-Autom
+     atizaci-n-en-Desarrollo-de-Software-con-IA-actividad2-TaskFlow" && cat
+     > /dev/null; python… · stopped
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Approved Claude's plan
+  ⎿  Plan saved to: C:\Users\enrique\.claude\plans\pasted-content-id-c421-sigue-
+     vectorized-nygaard-of-e156edf8-1681-4c27-89dd-d9452d772643.md · /plan to
+     edit
+     Plan: preparar el entorno de pruebas de TaskFlow (prompt-01)
+
+     Context
+
+     TaskFlow no tiene tests/ ni dependencias de prueba. Antes de escribir tests
+     hay que dejar
+     el entorno listo según la sección 5 de docs/pruebas/plan-pruebas.md, y
+     registrar las dos
+     primeras iteraciones con IA (piloto y esta). No se escriben tests ni se
+     toca la app.
+
+     Dos cosas del equipo que condicionan el plan:
+
+     - No hay .venv en el proyecto y el terminal tiene activado el de
+       actividad1. Se creará
+       .venv y todo se lanzará con .\.venv\Scripts\python.exe, para no instalar
+       en el otro.
+     - No está Python 3.11, solo 3.13 (cumple «3.11 o superior»). Se usará py
+       -3.13.
+
+     Pasos
+
+     1. requirements-dev.txt: -r requirements.txt + pytest, pytest-cov, httpx,
+        pytest-playwright, pytest-html.
+     2. Instalación (PowerShell, desde la raíz):
+
+     py -3.13 -m venv .venv
+     .\.venv\Scripts\python.exe -m pip install --upgrade pip
+     .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+     .\.venv\Scripts\python.exe -m playwright install chromium
+        Después, fijar con == las versiones que dé pip freeze para esos cinco
+        paquetes y
+        comprobar que pip install -r requirements-dev.txt sigue resolviendo.
+     3. pytest.ini: testpaths = tests, pythonpath = ., addopts =
+        --strict-markers,
+        marcadores unit, integration, e2e con descripción.
+     4. .coveragerc (coverage no lee pytest.ini): branch = True, source = .,
+        omit = tests/*, .venv/*, show_missing = True. Así se miden main,
+        schemas,
+        models y database, incluidos los que ningún test importe.
+        La cobertura no va en addopts; se pide con --cov.
+     5. Estructura: tests/__init__.py, tests/unit/__init__.py,
+        tests/integration/__init__.py, tests/e2e/__init__.py, los cuatro vacíos.
+     6. .gitignore: añadir reports/ (destino de --html), report.html,
+        test-results/
+        y playwright-report/. .coverage, htmlcov/ y .pytest_cache/ ya están.
+     7. docs/pruebas/prompts/prompt-00.md y prompt-01.md, en español, con la
+        plantilla:
+        título, fecha, herramienta y modelo, prompt exacto, resumen de la
+        respuesta, ¿funcionó a
+        la primera?, iteraciones automáticas, cambios rechazados y motivo,
+        commit, decisión.
+        - 00 (piloto): fuente docs/pruebas/transcripciones/sesion-piloto.txt. El
+          texto exacto
+          de los prompts se toma del registro local de esa sesión
+          (b0fbfb56….jsonl), porque la
+          transcripción parte las líneas. Claude Code; /init con
+          claude-sonnet-5-5 y plan de
+          pruebas con claude-opus-5-5; 13/12/2026; commit d132067. El /init no
+          salió a la
+          primera (rechazaste el plan para añadir las reglas); el plan de
+          pruebas sí.
+        - 01 (esta): claude-sonnet-5-5, los dos bloques de tu mensaje literales,
+          y lo que
+          ocurra de verdad al ejecutar (errores, reintentos, rechazos). Commit:
+          pendiente, con
+          mensaje propuesto test: preparar entorno de pruebas (prompt-01).
+        - El campo «decisión» lo relleno como propuesta, marcada para que la
+          confirmes.
+
+     No haré commit. No modifico CLAUDE.md ni README.md.
+
+     Verificación
+
+     .\.venv\Scripts\Activate.ps1
+     python -m pytest              # "no tests ran" (código de salida 5, el
+     esperado sin tests)
+     python -m pytest --markers    # aparecen unit, integration y e2e
+     python -m pytest --cov        # lista main, schemas, models y database (0
+     %, con ramas)
+     git status --short            # sin cambios en main.py, schemas.py,
+     models.py, database.py
+     Te enseñaré la salida de los dos primeros. taskflow.db no debe aparecer.
+
+● Empiezo creando requirements-dev.txt y el entorno virtual.
+
+● Write(requirements-dev.txt)
+  ⎿  Wrote 7 lines to requirements-dev.txt
+      1 # requirements-dev.txt
+      2 -r requirements.txt
+      3 pytest
+      4 pytest-cov
+      5 httpx
+      6 pytest-playwright
+      7 pytest-html
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Dependencias instaladas sin errores. Ahora instalo Chromium y compruebo que
+  TestClient funciona con estas versiones.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Todo está bien salvo un aviso: Starlette 1.10 marca httpx como obsoleto en
+  TestClient y recomienda httpx2, pero como funciona lo dejo como pediste y lo
+  anoto al final. Ahora fijo las versiones y creo la configuración. · summary
+
+● Write(requirements-dev.txt)
+  ⎿  Added 6 lines, removed 5 lines
+      1  # requirements-dev.txt
+      2 +# Dependencias de desarrollo y pruebas. Navegador: playwright in
+        +stall chromium                                                  
+      3  -r requirements.txt
+      3 -pytest                                                          
+      4 -pytest-cov                                                      
+      5 -httpx                                                           
+      6 -pytest-playwright                                               
+      7 -pytest-html                                                     
+      4 +pytest==9.2.0                                                   
+      5 +pytest-cov==7.1.0                                               
+      6 +httpx==0.29.0                                                   
+      7 +pytest-playwright==0.10.0                                       
+      8 +pytest-html==4.2.0                                              
+
+● Write(pytest.ini)
+  ⎿  Wrote 9 lines to pytest.ini
+      1 # pytest.ini
+      2 [pytest]
+      3 testpaths = tests
+      4 pythonpath = .
+      5 addopts = --strict-markers
+      6 markers =
+      7     unit: pruebas unitarias de funciones y esquemas, sin servidor
+      8     integration: pruebas de rutas y persistencia con TestClient y
+         base de datos temporal
+      9     e2e: pruebas de interfaz con Playwright sobre un servidor rea
+     … +1 line (ctrl+o to expand)
+
+● Write(.coveragerc)
+  ⎿  Wrote 10 lines to .coveragerc
+       1 # .coveragerc
+       2 [run]
+       3 branch = True
+       4 source = .
+       5 omit =
+       6     tests/*
+       7     .venv/*
+       8
+       9 [report]
+      10 show_missing = True
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● El informe no muestra las columnas de ramas. Puede ser porque no se recogió
+  ningún dato, así que lo compruebo importando los módulos con la misma
+  configuración.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● La medición de ramas funciona: las columnas Branch y BrPart aparecen en cuanto
+  hay datos. Ahora saco el texto exacto de los prompts de la sesión piloto para
+  redactar prompt-00.md.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(docs\pruebas\prompts\prompt-00.md)
+  ⎿  Wrote 71 lines to docs\pruebas\prompts\prompt-00.md
+       1 # Prompt 00. Sesión piloto: `/init` y plan de pruebas
+       2
+       3 **Fecha:** 13/12/2026
+       4
+       5 **Herramienta y modelo:** Claude Code (extensión de VS Code).
+       6 `/init` con `claude-sonnet-5-5`; plan de pruebas con `claude-opu
+         s-5-5`.
+       7
+       8 **Transcripción:** [`../transcripciones/sesion-piloto.txt`](../t
+         ranscripciones/sesion-piloto.txt)
+     … +63 lines (ctrl+o to expand)
+
+● Write(docs\pruebas\prompts\prompt-01.md)  ⎿  Wrote 59 lines to docs\pruebas\prompts\prompt-01.md
+      1 # Prompt 01. Preparación del entorno de pruebas
+      2
+      3 **Fecha:** 13/12/2026
+      4
+      5 **Herramienta y modelo:** Claude Code (extensión de VS Code), `cl
+        aude-sonnet-5-5`, con modo plan.
+      6
+      7 ## Prompt exacto
+      8
+      9 El mensaje tenía dos bloques.
+     … +50 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● El entorno de pruebas está listo y no he tocado el código de la app ni hecho
+  commit.
+
+  python -m pytest
+  platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0
+  rootdir: D:\Master\__IA\Generación de Código y Automatización en Desarrollo de
+  Software con IA\actividad2\TaskFlow
+  configfile: pytest.ini
+  testpaths: tests
+  plugins: anyio-4.16.0, cov-7.1.0, html-4.2.0, metadata-3.1.1,
+  playwright-0.10.0
+  collected 0 items
+  ============================ no tests ran in 0.03s
+  ============================
+  Termina con código 5, que es el normal de pytest cuando no hay tests.
+
+  python -m pytest --markers (las tres primeras líneas; el resto son marcadores
+  propios de pytest y sus plugins)
+  @pytest.mark.unit: pruebas unitarias de funciones y esquemas, sin servidor
+  @pytest.mark.integration: pruebas de rutas y persistencia con TestClient y
+  base de datos temporal
+  @pytest.mark.e2e: pruebas de interfaz con Playwright sobre un servidor real
+
+  Cómo usarlo (PowerShell, desde la raíz):
+  .\.venv\Scripts\Activate.ps1
+  python -m pytest --cov
+  python -m pytest --html=reports/informe.html --self-contained-html
+
+  Activa siempre este .venv: tu terminal tenía activado el de actividad1.
+
+  Documentos de las iteraciones
+
+  Escritos para: el profesor o evaluador de la actividad.
+
+  - prompt-00.md (docs/pruebas/prompts/prompt-00.md): sesión piloto.
+  - prompt-01.md (docs/pruebas/prompts/prompt-01.md): esta sesión.
+
+  Revisa antes de hacer commit
+  - Decisión: en los dos documentos es una propuesta mía, marcada como pendiente
+    de que la confirmes.
+  - Commit de la piloto: d132067 no sigue el formato test: ... (prompt-NN), y
+    así consta en prompt-00.md.
+  - Python: usé 3.13 porque no tienes 3.11 instalado, así que el py -3.11 de
+    CLAUDE.md y del README.md fallaría en este equipo.
+  - httpx: Starlette avisa de que usarlo con TestClient está obsoleto y
+    recomienda httpx2. Funciona (probé una petición y devolvió 200), pero el
+    aviso puede salir al ejecutar los tests de integración.
+  - CLAUDE.md: todavía dice que tests/ no existe. Puedo actualizarlo si quieres.
+
+  Para el commit propongo test: preparar entorno de pruebas (prompt-01).

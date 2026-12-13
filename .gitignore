@@ -51,3 +51,9 @@ htmlcov/
 *.swo
 .DS_Store
 Thumbs.db
+
+# Informes de pruebas (pytest-html y Playwright)
+reports/
+report.html
+test-results/
+playwright-report/

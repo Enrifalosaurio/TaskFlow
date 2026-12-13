@@ -1,0 +1,8 @@
+# requirements-dev.txt
+# Dependencias de desarrollo y pruebas. Navegador: playwright install chromium
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+httpx==0.29.0
+pytest-playwright==0.10.0
+pytest-html==4.2.0
