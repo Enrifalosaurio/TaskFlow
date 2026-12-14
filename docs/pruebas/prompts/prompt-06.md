@@ -74,5 +74,5 @@ proponme el commit.
 - **¿Funcionó a la primera?:** sí. Los tests dieron el resultado esperado en la primera ejecución.
 - **Iteraciones automáticas:** ninguna.
 - **Cambios que rechacé y motivo:** ninguno.
-- **Commit:** pendiente. Mensaje propuesto: `test: añadir pruebas de integración de listado, exportación, estadísticas y persistencia (prompt-06)`.
-- **Decisión (propuesta, pendiente de confirmar):** aceptar las pruebas, dejar el defecto 5 sin corregir y seguir con las pruebas de interfaz (e2e) con Playwright.
+- **Commit:** `78b9085` «test: añadir pruebas de integración de listado, exportación, estadísticas y persistencia (prompt-06)».
+- **Decisión (confirmada por mí):** aceptar las pruebas, dejar el defecto 5 sin corregir y seguir con las pruebas de interfaz (e2e) con Playwright.

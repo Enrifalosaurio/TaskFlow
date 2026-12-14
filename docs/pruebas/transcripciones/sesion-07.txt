@@ -1,0 +1,290 @@
+
+❯ /clear
+
+❯ Sigue las reglas de @CLAUDE.md y la sección 5 de
+  @docs/pruebas/plan-pruebas.md
+  (pruebas de interfaz). Revisa @tests/conftest.py, @templates/index.html,
+  @templates/form.html y @templates/base.html.
+
+  Mantenimiento: en docs/pruebas/prompts/prompt-06.md pon el commit real
+  (git log -1) y marca la decisión como confirmada por mí.
+
+  Objetivo: pruebas de interfaz con pytest-playwright (marcador e2e).
+
+  tests/e2e/conftest.py:
+  - Un servidor real: uvicorn.Server en un hilo del mismo proceso, en un puerto
+    libre, sobre una BD SQLite en fichero temporal, con get_db sustituido y
+    main.engine parcheado para no crear taskflow.db. Arranca una vez por
+    sesión de tests (o por módulo) y espera a que responda antes de usarlo.
+    Como monkeypatch es de scope function, usa pytest.MonkeyPatch.context()
+    o equivalente para los parches de mayor scope, y deshazlos al final.
+  - Fixture base_url (la que usa pytest-playwright) apuntando a ese servidor.
+  - Cada test empieza con la BD vacía, y una fixture para crear tareas de
+    partida directamente en esa BD.
+
+  tests/e2e/test_ui.py (RF-01, RF-04, RF-05, RF-06, RF-07, RNF-02, RNF-03):
+  - Crear una tarea rellenando el formulario: vuelve al listado con la alerta
+    «Tarea creada» y la tarea visible.
+  - Error de validación visible: el campo título tiene "required", así que
+    envía un título de solo espacios y comprueba el mensaje del servidor.
+  - Modal de borrado: al pulsar Eliminar se abre; «Cancelar» lo cierra y la
+    tarea sigue; al confirmar, la tarea desaparece y sale la alerta.
+  - Completar y reabrir una tarea con su botón.
+  - Filtro por prioridad desde el formulario de filtros.
+  - Una tarea vencida se ve con la fila resaltada.
+  - Viewport móvil (390x844): el listado no tiene scroll horizontal
+    (scrollWidth <= clientWidth) y la barra de navegación se muestra.
+    Usa localizadores por rol o texto (get_by_role, get_by_label) y las
+    aserciones expect() de Playwright, sin sleeps fijos.
+
+  Restricciones: docstring con el requisito en cada test; no toques el código
+  de la app. Bootstrap se carga por CDN, así que estos tests necesitan
+  internet: indícalo en el docstring del módulo.
+
+  Terminado cuando: "python -m pytest -m e2e -v" pase todo (en headless),
+  "python -m pytest -v -rxX" siga en verde con toda la suite, no se cree
+  taskflow.db, y me digas el comando para verlos en un navegador visible
+  (--headed --slowmo).
+
+  Al final, redacta docs/pruebas/prompts/prompt-07.md con la misma plantilla y
+  proponme el commit.
+  ⎿  Read CLAUDE.md (59 lines)
+  ⎿  Read docs\pruebas\plan-pruebas.md (208 lines)
+  ⎿  Read tests\conftest.py (112 lines)
+  ⎿  Read templates\index.html (190 lines)
+  ⎿  Read templates\form.html (98 lines)
+  ⎿  Read templates\base.html (63 lines)
+
+  Searched for 3 patterns, read 6 files, ran 3 shell commands (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Approved Claude's plan
+  ⎿  Plan saved to: C:\Users\enrique\.claude\plans\pasted-content-id-1a60-sigue-
+     adaptive-quokka-of-4a8dc9be-5c7e-431c-848e-7dc795fd5453.md · /plan to edit
+     Plan: pruebas de interfaz (e2e) con pytest-playwright (prompt-07)
+
+     Context
+
+     La suite tiene pruebas unitarias y de integración, pero tests/e2e/ solo
+     contiene __init__.py. Faltan las pruebas de interfaz de la sección 5 del
+     plan: el modal de borrado, la navegación y la vista móvil, que TestClient
+     no puede comprobar. No se toca el código de la app.
+
+     Ya comprobado: .venv tiene pytest-playwright 0.10.0 y Chromium instalado.
+     pytest-base-url no está instalado, así que base_url es la fixture de sesión
+     de pytest-playwright.
+
+     Ficheros
+
+     1. docs/pruebas/prompts/prompt-06.md (mantenimiento)
+
+     - Commit: 78b9085 «test: añadir pruebas de integración de listado,
+       exportación, estadísticas y persistencia (prompt-06)».
+     - Decisión: «confirmada por mí».
+
+     2. tests/e2e/conftest.py (nuevo)
+
+     - e2e_engine (sesión): SQLite en un fichero de tmp_path_factory,
+       check_same_thread=False, create_all, dispose al final.
+     - base_url (sesión; sustituye a la de pytest-playwright):
+       - Dentro de pytest.MonkeyPatch.context(): setattr(main, "engine", ...) y
+         setitem(main.app.dependency_overrides, get_db, ...), que se deshacen al
+         final.
+       - uvicorn.Server en un hilo, sobre un socket ya enlazado a 127.0.0.1:0
+         (puerto libre sin carreras).
+       - Espera con plazo máximo a server.started y a una respuesta HTTP real
+         (sin proxy). Falla con un mensaje claro si el hilo muere.
+       - Al terminar: should_exit = True, join del hilo.
+       - Tiene que ser de sesión: browser_context_args (sesión) depende de
+         base_url, y con scope de módulo daría ScopeMismatch.
+     - test_engine (función; sustituye a la de tests/conftest.py): vacía la BD
+       (drop_all + create_all) y devuelve e2e_engine. Así db_session y make_task
+       de tests/conftest.py se reutilizan sin duplicarlas.
+     - autouse (función): con monkeypatch, vuelve a instalar get_db y
+       main.engine en cada test. Es necesario porque la fixture client hace
+       dependency_overrides.clear(); si los tests se intercalaran, el servidor
+       acabaría escribiendo en el taskflow.db real.
+
+     3. tests/e2e/test_ui.py (nuevo)
+
+     pytestmark = pytest.mark.e2e. El docstring del módulo avisa de que
+     Bootstrap viene de CDN y hace falta internet. Localizadores por rol, texto
+     o etiqueta, y expect() sin sleeps.
+
+     ┌──────────────────┬────────────┬───────────────────────────────────┐
+     │       Test       │ Requisito  │       Comprobaciones clave        │
+     ├──────────────────┼────────────┼───────────────────────────────────┤
+     │ Crear tarea      │            │ Alerta «Tarea creada»             │
+     │ desde el         │ RF-01      │ (role=status) y fila con sus      │
+     │ formulario       │            │ datos                             │
+     ├──────────────────┼────────────┼───────────────────────────────────┤
+     │ Título de solo   │ RF-01,     │ «El título no puede estar         │
+     │ espacios         │ RNF-02     │ vacío.», sigue en /tasks/new y la │
+     │                  │            │  BD sigue vacía                   │
+     ├──────────────────┼────────────┼───────────────────────────────────┤
+     │ Modal: cancelar  │ RF-04      │ El diálogo se abre, «Cancelar» lo │
+     │                  │            │  cierra y la tarea sigue          │
+     ├──────────────────┼────────────┼───────────────────────────────────┤
+     │ Modal: confirmar │ RF-04      │ La tarea desaparece y sale «Tarea │
+     │                  │            │  eliminada»                       │
+     ├──────────────────┼────────────┼───────────────────────────────────┤
+     │ Completar y      │ RF-05      │ Alertas, insignia de estado y     │
+     │ reabrir          │            │ texto del botón                   │
+     ├──────────────────┼────────────┼───────────────────────────────────┤
+     │ Filtro por       │            │ Solo queda la fila de prioridad   │
+     │ prioridad        │ RF-06      │ alta y el select conserva el      │
+     │                  │            │ valor                             │
+     ├──────────────────┼────────────┼───────────────────────────────────┤
+     │ Tarea vencida    │            │ table-danger, «Vencida» y fondo   │
+     │ resaltada        │ RF-07      │ distinto al de una fila sin       │
+     │                  │            │ vencer                            │
+     ├──────────────────┼────────────┼───────────────────────────────────┤
+     │                  │            │ scrollWidth <= clientWidth, barra │
+     │ Móvil 390x844    │ RNF-03     │  visible y menú desplegable       │
+     │                  │            │ operativo                         │
+     └──────────────────┴────────────┴───────────────────────────────────┘
+
+     Antes de pulsar en el modal se espera expect(dialog).to_be_focused():
+     Bootstrap da el foco al terminar la animación, e ignora un «Cancelar»
+     pulsado durante ella.
+
+     Interpretación del scroll móvil: se mide el documento
+     (document.documentElement). La tabla va en .table-responsive, que por
+     diseño puede desplazarse dentro de su contenedor. Lo comprobaré y te diré
+     si ocurre a 390 px.
+
+     4. docs/pruebas/prompts/prompt-07.md (nuevo)
+
+     La misma plantilla que los anteriores: prompt exacto, resumen, resultado
+     real, commit pendiente y decisión propuesta sin confirmar.
+
+     Verificación
+
+     Desde la raíz, en PowerShell:
+
+     1. python -m pytest -m e2e -v (headless): todo pasa.
+     2. python -m pytest -v -rxX: toda la suite en verde.
+     3. Test-Path .\taskflow.db devuelve False.
+     4. git status: solo cambian los cuatro ficheros de arriba.
+
+     Si un test revela un defecto de la app, lo informo sin corregirlo.
+
+     Al terminar te daré el comando para verlos en un navegador visible (python
+     -m pytest -m e2e -v --headed --slowmo 500) y propondré el commit, sin
+     hacerlo:
+     test: añadir pruebas de interfaz e2e con Playwright (prompt-07)
+
+● Update(docs\pruebas\prompts\prompt-06.md)
+  ⎿  Added 2 lines, removed 2 lines
+      74  - **¿Funcionó a la primera?:** sí. Los tests dieron el resultad
+          o esperado en la primera ejecución.
+      75  - **Iteraciones automáticas:** ninguna.
+      76  - **Cambios que rechacé y motivo:** ninguno.
+      77 -- **Commit:** pendiente. Mensaje propuesto: `test: añadir prueb
+         -as de integración de listado, exportación, estadísticas y persi
+         -stencia (prompt-06)`.                                          
+      78 -- **Decisión (propuesta, pendiente de confirmar):** aceptar las
+         - pruebas, dejar el defecto 5 sin corregir y seguir con las prue
+         -bas de interfaz (e2e) con Playwright.                          
+      77 +- **Commit:** `78b9085` «test: añadir pruebas de integración de
+         + listado, exportación, estadísticas y persistencia (prompt-06)»
+         +.                                                              
+      78 +- **Decisión (confirmada por mí):** aceptar las pruebas, dejar 
+         +el defecto 5 sin corregir y seguir con las pruebas de interfaz 
+         +(e2e) con Playwright.                                          
+
+● Write(tests\e2e\conftest.py)
+  ⎿  Wrote 108 lines to tests\e2e\conftest.py
+       1 # tests/e2e/conftest.py
+       2 """Fixtures de las pruebas de interfaz: servidor real y base de
+         datos en fichero."""
+       3
+       4 import socket
+       5 import threading
+       6 import time
+       7 import urllib.request
+       8
+       9 import pytest
+     … +99 lines (ctrl+o to expand)
+
+● Write(tests\e2e\test_ui.py)
+  ⎿  Wrote 186 lines to tests\e2e\test_ui.py
+      1 # tests/e2e/test_ui.py
+      2 """Pruebas de interfaz con Playwright sobre un servidor real.
+      3
+      4 Necesitan conexión a internet: Bootstrap (CSS y JavaScript) se ca
+        rga desde un
+      5 CDN, y sin él no funcionan el modal de borrado, el menú móvil ni
+        el resaltado.
+      6 """
+      7
+      8 import re
+     … +178 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Los 8 tests e2e pasaron a la primera; ahora corro la suite completa y una
+  ejecución con niveles intercalados, y reviso si la tabla se desplaza en móvil.
+  · summary
+
+  Made 1 scratchpad edit +55, ran 1 shell command (ctrl+o to expand)
+
+● Write(docs\pruebas\prompts\prompt-07.md)
+  ⎿  Wrote 74 lines to docs\pruebas\prompts\prompt-07.md
+       1 # Prompt 07. Pruebas de interfaz con Playwright
+       2
+       3 **Fecha:** 14/12/2026
+       4
+       5 **Herramienta y modelo:** Claude Code (extensión de VS Code), `c
+         laude-sonnet-5-5`, con modo plan.
+       6
+       7 ## Prompt exacto
+       8
+       9 ```text
+     … +65 lines (ctrl+o to expand)
+
+● Las pruebas de interfaz ya están: python -m pytest -m e2e -v pasa los 8 tests
+  en headless, sin haber tocado el código de la app.
+
+  ┌────────────────────────────┬────────────────────────────────────────────┐
+  │        Comprobación        │                 Resultado                  │
+  ├────────────────────────────┼────────────────────────────────────────────┤
+  │ Solo e2e                   │ 8 passed                                   │
+  ├────────────────────────────┼────────────────────────────────────────────┤
+  │ Suite completa (-v -rxX)   │ 221 passed, 9 xfailed (los defectos ya     │
+  │                            │ conocidos)                                 │
+  ├────────────────────────────┼────────────────────────────────────────────┤
+  │ Integración y e2e          │ pasan                                      │
+  │ intercalados               │                                            │
+  ├────────────────────────────┼────────────────────────────────────────────┤
+  │ taskflow.db                │ no se crea                                 │
+  └────────────────────────────┴────────────────────────────────────────────┘
+
+  Para verlos en un navegador visible (necesitan internet):
+
+  python -m pytest -m e2e -v --headed --slowmo 500
+
+  Móvil (390x844): la página no tiene scroll horizontal, pero la tabla sí se
+  desplaza dentro de su contenedor (660 px en un hueco de 366 px). Para llegar a
+  las últimas columnas, incluidos los botones de acción, hay que arrastrarla.
+  El test mide la página, porque ese desplazamiento es el comportamiento normal
+  de .table-responsive. Si para ti RNF-03 exige que tampoco se desplace la
+  tabla, hoy no se cumple, y lo dejaría como un defecto con xfail.
+
+  Ficheros:
+  - tests/e2e/conftest.py: el servidor real y la base de datos temporal.
+    Reutiliza make_task de tests/conftest.py.
+  - tests/e2e/test_ui.py: los 8 tests.
+  - prompt-06.md (docs/pruebas/prompts/prompt-06.md): commit 78b9085 y decisión
+    confirmada.
+  - prompt-07.md (docs/pruebas/prompts/prompt-07.md): la decisión queda como
+    propuesta, pendiente de que la confirmes.
+
+  Commit propuesto (no lo he hecho):
+
+  git add tests/e2e/conftest.py tests/e2e/test_ui.py
+  docs/pruebas/prompts/prompt-06.md docs/pruebas/prompts/prompt-07.md
+  git commit -m "test: añadir pruebas de interfaz e2e con Playwright
+  (prompt-07)"
