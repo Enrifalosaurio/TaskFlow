@@ -1,0 +1,324 @@
+
+❯ /clear
+
+❯ <ide_opened_file>The user opened the file d:\Master\__IA\Generación de Código
+  y Automatización en Desarrollo de Software con
+  IA\actividad2\plan-actividad2.md in the IDE. This may or may not be related
+  to the current task.</ide_opened_file>
+
+❯ Sigue las reglas de @CLAUDE.md y las secciones 5 y 6 de
+  @docs/pruebas/plan-pruebas.md. Usa las fixtures de @tests/conftest.py y
+  @tests/integration/conftest.py.
+
+  Mantenimiento: en docs/pruebas/prompts/prompt-05.md pon el commit real
+  (git log -1) y marca la decisión como confirmada por mí.
+
+  Objetivo: pruebas de integración (marcador integration) de las rutas de
+  lectura de @main.py y de la persistencia.
+
+  tests/integration/test_listing.py (RF-02, RF-06, RF-07, RF-09, RF-10,
+  RNF-02):
+  - Orden de las tareas en el HTML; filtros por query string (solos y
+    combinados) y búsqueda q.
+  - Filtros inválidos en / y en /export.csv: 422 con error.html y el mensaje.
+  - RF-07 con fixed_today: ayer -> table-danger y «Vencida»; hoy y hoy+2 ->
+    table-warning y «Vence pronto»; hoy+3 sin resaltar; completada o sin fecha
+    nunca se resaltan.
+  - ?msg= se muestra en la alerta, y un valor con una etiqueta script sale
+    escapado (posible defecto 6: documenta la suplantación del mensaje en el
+    docstring).
+
+  tests/integration/test_export_stats.py (RF-11, RF-12):
+  - CSV: Content-Type, Content-Disposition con la fecha de fixed_today, BOM,
+    separador ";", cabecera, «Sí»/«No», respeta los filtros, y una descripción
+    con ";", comillas y salto de línea sale bien entrecomillada (léelo con el
+    módulo csv). Posible defecto 5: un título "=1+1" debería neutralizarse
+    -> xfail(strict=True).
+  - Estadísticas: con 0 tareas (porcentaje 0, sin error) y con datos conocidos
+    (recuentos por prioridad y categoría, vencidas con fixed_today, porcentaje
+    33.3 con 1 de 3 completadas).
+
+  tests/integration/test_persistence.py (RF-08):
+  - Con una BD en fichero en tmp_path: crear una tarea por HTTP, cerrar y
+    descartar el engine, abrir otro sobre el mismo fichero y comprobar que la
+    tarea sigue ahí.
+
+  Posible defecto 8 (fechas pasadas aceptadas): un test que documente que se
+  acepta y que el docstring explique que los requisitos no lo prohíben.
+
+  Restricciones: docstring con el requisito en cada test; parametrize con ids
+  legibles; no toques el código de la app.
+
+  Terminado cuando: "python -m pytest -v -rxX" pase todo,
+  "python -m pytest --cov --cov-report=term-missing" muestre la cobertura y
+  no se cree taskflow.db. Enséñame ambos resúmenes y las líneas que quedan
+  sin cubrir.
+
+  Al final, redacta docs/pruebas/prompts/prompt-06.md con la misma plantilla y
+  proponme el commit.
+  ⎿  Read CLAUDE.md (59 lines)
+  ⎿  Read docs\pruebas\plan-pruebas.md (208 lines)
+  ⎿  Read tests\conftest.py (112 lines)
+  ⎿  Read tests\integration\conftest.py (17 lines)
+  ⎿  Read main.py (472 lines)
+
+  Read 9 files, ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Approved Claude's plan
+  ⎿  Plan saved to: C:\Users\enrique\.claude\plans\pasted-content-id-f489-sigue-
+     rustling-canyon-of-1560f147-fe6c-4603-b21a-781ed11ab797.md · /plan to edit
+     Prompt 06: pruebas de integración de lectura y persistencia
+
+     Contexto
+
+     Las rutas de escritura ya están probadas (c7ec5c6). Falta cubrir el
+     listado, el CSV, las estadísticas y la persistencia: en main.py siguen sin
+     cubrir las líneas 73, 141, 154-157, 194-230 y 243-265. No se toca el código
+     de la app. Punto de partida: 167 passed, 8 xfailed, árbol limpio y sin
+     taskflow.db.
+
+     Cambios
+
+     0. Mantenimiento: docs/pruebas/prompts/prompt-05.md
+
+     - Commit: c7ec5c6 «test: añadir pruebas de integración de crear, editar,
+       eliminar y completar (prompt-05)».
+     - «Decisión (propuesta, pendiente de confirmar)» pasa a «Decisión
+       (confirmada por mí)».
+
+     Los tres ficheros de tests llevan pytestmark = pytest.mark.integration,
+     comentario de ruta, docstrings en español con el requisito y parametrize
+     con ids legibles. Reutilizan client, make_task, db_session y fixed_today de
+     tests/conftest.py. lenient_client no hace falta.
+
+     1. tests/integration/test_listing.py
+
+     Un helper local extrae de <tbody> cada fila (atributos del <tr>, título y
+     HTML). Así las comprobaciones son por fila y no se confunden con el modal
+     de borrado, que repite el título.
+
+     - Orden (RF-02): títulos en orden de fecha, con las tareas sin fecha al
+       final.
+     - Filtros (RF-06, RF-09, RF-10): status, priority, category y q solos y
+       combinados por query string, y el estado vacío «No hay tareas que
+       coincidan con los filtros».
+     - Filtros inválidos (RNF-02): en / y en /export.csv, cada filtro y los tres
+       a la vez: 422, HTML, «Filtros no válidos», el mensaje exacto y sin
+       Content-Disposition.
+     - RF-07 con fixed_today:
+       - ayer: table-danger y «Vencida»;
+       - hoy y hoy+2: table-warning y «Vence pronto»;
+       - hoy+3 y sin fecha: sin resaltar;
+       - completada (con fecha de ayer, hoy o hoy+2): sin resaltar ni insignia.
+     - ?msg= (RNF-02): aparece en la alerta. Una etiqueta <script> sale
+       escapada, y el docstring documenta que cualquiera puede suplantar un
+       mensaje de la app (defecto 6).
+     - Defecto 8 (RF-01, RF-07): crear por HTTP una tarea con fecha de ayer da
+       303, se guarda y sale «Vencida». El docstring explica que los requisitos
+       no lo prohíben. El enunciado no le asignaba fichero y lo pongo aquí.
+
+     2. tests/integration/test_export_stats.py
+
+     CSV (RF-12), leído con csv.reader(..., delimiter=";") tras decodificar con
+     utf-8-sig:
+     - Content-Type y Content-Disposition con la fecha de fixed_today.
+     - BOM, cabecera exacta, filas, «Sí»/«No» y fecha vacía si no hay fecha
+       límite.
+     - Respeta los filtros (parametrizado).
+     - Una descripción con ;, comillas y salto de línea se recupera intacta y va
+       entrecomillada en el texto crudo.
+     - Defecto 5: el título =1+1 no debe empezar por =. Marcado
+       xfail(strict=True, raises=AssertionError, reason="Defecto 5: ...").
+
+     Estadísticas (RF-11), leyendo las tarjetas, las listas de recuento y las
+     constantes *Data del script:
+     - Sin tareas: 200, 0.0%, estado vacío y sin script de Chart.js.
+     - Con datos conocidos: totales, recuentos por prioridad y categoría, datos
+       de los gráficos y vencidas con fixed_today (hoy y completadas no
+       cuentan).
+     - 1 de 3 completadas: 33.3%.
+
+     3. tests/integration/test_persistence.py (RF-08)
+
+     No usa client, porque este va en memoria. Con un fichero en tmp_path:
+     1. Crear un engine, parchear main.engine y sustituir get_db.
+     2. Crear la tarea por HTTP con TestClient.
+     3. Cerrar el cliente y hacer dispose().
+     4. Abrir un engine nuevo sobre el mismo fichero, arrancar la app otra vez y
+        comprobar la tarea en el listado y con una Session.
+
+     Al terminar se limpian dependency_overrides y se descartan los engines,
+     para no dejar el fichero bloqueado en Windows.
+
+     4. docs/pruebas/prompts/prompt-06.md
+
+     Misma plantilla que prompt-05.md: el prompt exacto, el resumen y el
+     resultado con las cifras reales. El commit queda pendiente y la decisión,
+     como propuesta.
+
+     Verificación
+
+     .\.venv\Scripts\Activate.ps1
+     python -m pytest -v -rxX
+     python -m pytest --cov --cov-report=term-missing
+     Test-Path taskflow.db   # debe ser False
+     git status --short
+     Se muestran los dos resúmenes y las líneas sin cubrir. Espero que solo
+     queden las ramas parciales 333 y 416, inalcanzables desde las rutas.
+
+     Si un test revela un defecto nuevo, se informa y no se corrige la app.
+
+     Commit propuesto (sin ejecutarlo): test: añadir pruebas de integración de
+     listado, exportación, estadísticas y persistencia (prompt-06).
+
+● Update(docs\pruebas\prompts\prompt-05.md)
+  ⎿  Added 2 lines, removed 2 lines
+      71  - **¿Funcionó a la primera?:** sí. Los tests dieron el resultad
+          o esperado en la primera ejecución.
+      72  - **Iteraciones automáticas:** ninguna.
+      73  - **Cambios que rechacé y motivo:** ninguno.
+      74 -- **Commit:** pendiente. Mensaje propuesto: `test: añadir prueb
+         -as de integración de crear, editar, eliminar y completar (promp
+         -t-05)`.                                                        
+      75 -- **Decisión (propuesta, pendiente de confirmar):** aceptar las
+         - pruebas, dejar los defectos 3 y 4 sin corregir y seguir con la
+         -s pruebas de integración del listado, el CSV y las estadísticas
+         -.                                                              
+      74 +- **Commit:** `c7ec5c6` «test: añadir pruebas de integración de
+         + crear, editar, eliminar y completar (prompt-05)».             
+      75 +- **Decisión (confirmada por mí):** aceptar las pruebas, dejar 
+         +los defectos 3 y 4 sin corregir y seguir con las pruebas de int
+         +egración del listado, el CSV y las estadísticas.               
+
+● Write(tests\integration\test_listing.py)
+  ⎿  Wrote 289 lines to tests\integration\test_listing.py
+      1 # tests/integration/test_listing.py
+      2 """Pruebas del listado: orden, filtros, búsqueda, resaltado y men
+        sajes."""
+      3
+      4 import re
+      5 from datetime import date, timedelta
+      6 from typing import NamedTuple
+      7
+      8 import pytest
+      9 from sqlalchemy import select
+     … +280 lines (ctrl+o to expand)
+
+● Write(tests\integration\test_export_stats.py)
+  ⎿  Wrote 260 lines to tests\integration\test_export_stats.py
+      1 # tests/integration/test_export_stats.py
+      2 """Pruebas de la exportación a CSV y de la página de estadísticas
+        ."""
+      3
+      4 import codecs
+      5 import csv
+      6 import io
+      7 import json
+      8 import re
+      9 from datetime import date, datetime, timedelta
+     … +251 lines (ctrl+o to expand)
+
+● Write(tests\integration\test_persistence.py)
+  ⎿  Wrote 73 lines to tests\integration\test_persistence.py
+      1 # tests/integration/test_persistence.py
+      2 """Prueba de que las tareas sobreviven al cierre de la aplicación
+        ."""
+      3
+      4 from contextlib import contextmanager
+      5
+      6 import pytest
+      7 from fastapi.testclient import TestClient
+      8 from sqlalchemy import create_engine, select
+      9 from sqlalchemy.orm import Session, sessionmaker
+     … +64 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Todo pasa a la primera y no se crea taskflow.db. Antes de redactar el
+  registro, compruebo que el xfail nuevo falla por el motivo esperado.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Write(docs\pruebas\prompts\prompt-06.md)
+  ⎿  Wrote 78 lines to docs\pruebas\prompts\prompt-06.md
+       1 # Prompt 06. Pruebas de integración de las rutas de lectura y de
+          la persistencia
+       2
+       3 **Fecha:** 14/12/2026
+       4
+       5 **Herramienta y modelo:** Claude Code (extensión de VS Code), `c
+         laude-sonnet-5-5`, con modo plan.
+       6
+       7 ## Prompt exacto
+       8
+     … +70 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● He creado las pruebas de lectura y persistencia (47 nuevas) sin tocar la app,
+  y todo pasó a la primera.
+
+  python -m pytest -v -rxX
+
+  213 passed, 9 xfailed, 1 warning in 2.06s
+
+  XFAIL test_create_edit.py::test_edit_with_huge_id_returns_404[get]
+  Defecto 3
+  XFAIL test_create_edit.py::test_edit_with_huge_id_returns_404[post]
+  Defecto 3
+  XFAIL test_create_edit.py::test_edit_with_non_numeric_id_returns_404
+  Defecto 4
+  XFAIL test_delete_toggle.py::test_huge_id_returns_404[delete]
+  Defecto 3
+  XFAIL test_delete_toggle.py::test_huge_id_returns_404[toggle]
+  Defecto 3
+  XFAIL test_export_stats.py::test_export_neutralizes_formulas
+  Defecto 5 (nuevo)
+  XFAIL test_queries.py::test_search_ignores_case_in_accented_letters
+  Defecto 1
+  XFAIL
+  test_queries.py::test_search_treats_wildcards_as_literal_text[porcentaje]
+  Defecto 2
+  XFAIL
+  test_queries.py::test_search_treats_wildcards_as_literal_text[guion_bajo]
+  Defecto 2
+
+  El aviso es una deprecación de httpx en starlette.testclient, ajena a las
+  pruebas.
+
+  python -m pytest --cov --cov-report=term-missing
+
+  Name          Stmts   Miss Branch BrPart  Cover   Missing
+  database.py      12      0      0      0   100%
+  main.py         165      0     50      2    99%   333->330, 416->413
+  models.py        23      0      0      0   100%
+  schemas.py       87      0     30      0   100%
+  TOTAL           287      0     80      2    99%
+
+  Sin cubrir: ninguna línea. Quedan dos ramas parciales en main.py:333
+  (main.py#L333) y main.py:416 (main.py#L416), que solo se darían con un segundo
+  error del mismo campo o de un campo desconocido. Desde las rutas no se puede
+  llegar a ellas.
+
+  Comprobaciones:
+  - taskflow.db no se ha creado.
+  - El test del defecto 5, ejecutado con --runxfail, falla por el motivo
+    esperado: el título =1+1 se exporta tal cual.
+
+  Para que lo revises:
+  - El test del defecto 8 (fechas pasadas) no tenía fichero asignado y lo puse
+    en test_listing.py (tests/integration/test_listing.py).
+  - En prompt-06.md (docs/pruebas/prompts/prompt-06.md) la decisión queda como
+    propuesta: aceptar las pruebas, no corregir el defecto 5 y pasar a las
+    pruebas e2e con Playwright.
+
+  Commit propuesto (no lo he ejecutado):
+
+  git add tests/integration/test_listing.py
+  tests/integration/test_export_stats.py tests/integration/test_persistence.py
+  docs/pruebas/prompts/prompt-05.md docs/pruebas/prompts/prompt-06.md
+  git commit -m "test: añadir pruebas de integración de listado, exportación,
+  estadísticas y persistencia (prompt-06)"

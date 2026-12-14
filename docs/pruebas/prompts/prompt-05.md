@@ -71,5 +71,5 @@ proponme el commit.
 - **¿Funcionó a la primera?:** sí. Los tests dieron el resultado esperado en la primera ejecución.
 - **Iteraciones automáticas:** ninguna.
 - **Cambios que rechacé y motivo:** ninguno.
-- **Commit:** pendiente. Mensaje propuesto: `test: añadir pruebas de integración de crear, editar, eliminar y completar (prompt-05)`.
-- **Decisión (propuesta, pendiente de confirmar):** aceptar las pruebas, dejar los defectos 3 y 4 sin corregir y seguir con las pruebas de integración del listado, el CSV y las estadísticas.
+- **Commit:** `c7ec5c6` «test: añadir pruebas de integración de crear, editar, eliminar y completar (prompt-05)».
+- **Decisión (confirmada por mí):** aceptar las pruebas, dejar los defectos 3 y 4 sin corregir y seguir con las pruebas de integración del listado, el CSV y las estadísticas.
