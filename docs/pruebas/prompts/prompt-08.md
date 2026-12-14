@@ -81,5 +81,5 @@ motivo) y sigue con la trazabilidad, el README y prompt-08.md.
 - **¿Funcionó a la primera?:** sí. La suite pasó en la primera ejecución tras aplicar los cambios.
 - **Iteraciones automáticas:** ninguna.
 - **Cambios que rechacé y motivo:** H20, porque cada nivel cubre una capa distinta.
-- **Commit:** pendiente. Mensaje propuesto: `test: revisar la suite, añadir trazabilidad y documentar las pruebas (prompt-08)`.
-- **Decisión (propuesta, pendiente de confirmar):** aceptar los cambios y dejar los defectos 1 a 5 sin corregir, marcados como `xfail`.
+- **Commit:** `46c99ea` «test: revisar la suite, añadir trazabilidad y documentar las pruebas (prompt-08)».
+- **Decisión (confirmada por mí):** aceptar los cambios y dejar los defectos 1 a 5 sin corregir, marcados como `xfail`.

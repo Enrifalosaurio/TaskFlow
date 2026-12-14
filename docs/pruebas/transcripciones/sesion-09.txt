@@ -1,0 +1,355 @@
+
+❯ /clear
+
+❯ Sigue las reglas de @CLAUDE.md. Tareas finales de documentación, sin tocar
+  la app ni los tests:
+  1. En docs/pruebas/prompts/prompt-08.md pon el commit real 46c99ea y marca
+     la decisión como confirmada por mí.
+  2. En @README.md, actualiza "Estructura del proyecto" para incluir tests/
+     (unit, integration, e2e, conftest), docs/pruebas/ (plan, revisión,
+     trazabilidad, script, prompts, transcripciones), CLAUDE.md,
+     requirements-dev.txt, pytest.ini y .coveragerc, con un comentario por
+     línea como el resto.
+  3. En "Generación del código", añade que la aplicación (actividad 1) se
+     generó con GitHub Copilot Chat en modo Ask y que la batería de pruebas
+     (actividad 2) se generó con Claude Code, con enlaces a docs/prompts/ y
+     docs/pruebas/prompts/, y al tag v1.0-act1 como versión entregada de la
+     actividad 1.
+  4. Redacta docs/pruebas/prompts/prompt-09.md con la misma plantilla
+     (commit pendiente; ese campo lo dejo yo así).
+     Comprueba que "python -m pytest -q" sigue en verde.
+  ⎿  Read CLAUDE.md (59 lines)
+  ⎿  Read README.md (194 lines)
+
+  Read 3 files, ran 2 shell commands (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Approved Claude's plan
+  ⎿  Plan saved to: C:\Users\enrique\.claude\plans\pasted-content-id-9b77-sigue-
+     cosmic-crystal-of-f9ce787d-26af-4c77-a154-efb57ca44ef5.md · /plan to edit
+     Documentación final: prompt-08, README y prompt-09
+
+     Context
+
+     Cierre de la actividad 2. Solo documentación: no se tocan la app ni tests/.
+     El commit de la iteración 8 ya es 46c99ea, y el README.md aún no refleja
+     la batería de pruebas y atribuye todo el código a Copilot.
+
+     Comprobado: 46c99ea es HEAD y el árbol está limpio; el tag v1.0-act1 existe
+     en origin y apunta a 92ca9d1.
+
+     Cambios (3 ficheros)
+
+     1. docs/pruebas/prompts/prompt-08.md, sección «Resultado»
+
+     - Commit: 46c99ea «test: revisar la suite, añadir trazabilidad y documentar
+       las pruebas (prompt-08)» (formato de prompt-07).
+     - Decisión (confirmada por mí): el texto actual sin cambios.
+
+     2. README.md, «Estructura del proyecto»
+
+     Se conserva lo que hay y se añade, un fichero por línea con su comentario:
+     - Raíz: CLAUDE.md, requirements-dev.txt, pytest.ini, .coveragerc.
+     - docs/pruebas/: plan-pruebas.md, revision-suite.md, trazabilidad.md,
+       generar_trazabilidad.py, prompts/prompt-00..09.md,
+       transcripciones/sesion-piloto.txt y sesion-01..08.txt.
+     - tests/: conftest.py; unit/ (4 ficheros de test); integration/
+       (conftest.py, helpers.py y 7 de test); e2e/ (conftest.py, test_ui.py). Se
+       omiten los __init__.py.
+
+     Los nombres salen de git ls-files.
+
+     3. README.md, «Generación del código»
+
+     Sustituye la frase «Todo el código...», que ya no es cierta, por:
+     - Actividad 1 (aplicación): GitHub Copilot Chat en modo Ask; conversaciones
+       en [docs/prompts/]. Versión entregada: tag v1.0-act1
+       (https://github.com/Enrifalosaurio/TaskFlow/tree/v1.0-act1).
+     - Actividad 2 (batería de pruebas): Claude Code; prompts en
+       [docs/pruebas/prompts/].
+
+     No se toca el resto del README.
+
+     4. docs/pruebas/prompts/prompt-09.md (nuevo)
+
+     Plantilla de prompt-08: título «Prompt 09. Documentación final», fecha
+     14/12/2026, Claude Code (VS Code) claude-sonnet-5-5 con modo plan, prompt
+     exacto (el texto pegado, literal), resumen de la respuesta y resultado.
+     - Commit: pendiente (se deja así). Mensaje propuesto: test: documentar la
+       batería de pruebas en el README (prompt-09).
+     - Decisión: propuesta, pendiente de confirmar.
+
+     El resumen y el resultado se escriben al final, con la salida real de
+     pytest.
+
+     Verificación
+
+     1. .\.venv\Scripts\python.exe -m pytest -q desde la raíz: se esperan 229
+        passed y 15 xfailed (los e2e necesitan internet).
+     2. Comprobar que los enlaces relativos nuevos existen y que cada fichero de
+        git ls-files de tests/ y docs/pruebas/ aparece en el árbol.
+     3. git status: solo los 3 ficheros; no se crea taskflow.db. Sin commit.
+
+     A avisar al terminar
+
+     CLAUDE.md sigue diciendo que el README atribuye todo el código a Copilot.
+     Queda desfasado; no se cambia porque no se ha pedido.
+
+● Update(docs\pruebas\prompts\prompt-08.md)
+  ⎿  Added 2 lines, removed 2 lines
+      81  - **¿Funcionó a la primera?:** sí. La suite pasó en la primera
+          ejecución tras aplicar los cambios.
+      82  - **Iteraciones automáticas:** ninguna.
+      83  - **Cambios que rechacé y motivo:** H20, porque cada nivel cubr
+          e una capa distinta.
+      84 -- **Commit:** pendiente. Mensaje propuesto: `test: revisar la s
+         -uite, añadir trazabilidad y documentar las pruebas (prompt-08)`
+         -.                                                              
+      85 -- **Decisión (propuesta, pendiente de confirmar):** aceptar los
+         - cambios y dejar los defectos 1 a 5 sin corregir, marcados como
+         - `xfail`.                                                      
+      84 +- **Commit:** `46c99ea` «test: revisar la suite, añadir trazabi
+         +lidad y documentar las pruebas (prompt-08)».                   
+      85 +- **Decisión (confirmada por mí):** aceptar los cambios y dejar
+         + los defectos 1 a 5 sin corregir, marcados como `xfail`.       
+
+● Update(README.md)
+  ⎿  Added 69 lines, removed 18 lines
+      156  ```text
+      157  TaskFlow/
+      158  ├── README.md                         # Guía del proyecto
+      159 +├── CLAUDE.md                         # Reglas y contexto para
+          + Claude Code                                                  
+      160  ├── database.py                       # Configuración de SQLit
+           e y sesiones SQLAlchemy
+      161  ├── main.py                           # Aplicación FastAPI y r
+           utas
+      162  ├── models.py                         # Modelos y opciones de
+           tareas
+      163  ├── requirements.txt                  # Dependencias de Python
+      164 +├── requirements-dev.txt              # Dependencias de las pr
+          +uebas                                                         
+      165 +├── pytest.ini                        # Configuración de pytes
+          +t y marcadores                                                
+      166 +├── .coveragerc                       # Configuración de la co
+          +bertura                                                       
+      167  ├── schemas.py                        # Validación de datos co
+           n Pydantic
+      168  ├── taskflow.db                       # Base de datos SQLite l
+           ocal
+      169  ├── docs/
+      170  │   ├── arquitectura.md               # Arquitectura de la apl
+           icación
+      171  │   ├── idea.md                       # Descripción e idea del
+            proyecto
+      172  │   ├── requisitos.md                 # Requisitos funcionales
+            y no funcionales
+      169 -│   └── prompts/                                              
+      170 -│       ├── prompt-01.md              # Conversación de genera
+          -ción 01                                                       
+      171 -│       ├── prompt-02.md              # Conversación de genera
+          -ción 02                                                       
+      172 -│       ├── prompt-03.md              # Conversación de genera
+          -ción 03                                                       
+      173 -│       ├── prompt-04.md              # Conversación de genera
+          -ción 04                                                       
+      174 -│       ├── prompt-05.md              # Conversación de genera
+          -ción 05                                                       
+      175 -│       ├── prompt-06.md              # Conversación de genera
+          -ción 06                                                       
+      176 -│       ├── prompt-07.md              # Conversación de genera
+          -ción 07                                                       
+      177 -│       ├── prompt-08.md              # Conversación de genera
+          -ción 08                                                       
+      178 -│       ├── prompt-09.md              # Conversación de genera
+          -ción 09                                                       
+      179 -│       ├── prompt-10.md              # Conversación de genera
+          -ción 10                                                       
+      180 -│       └── prompt-11.md              # Conversación de genera
+          -ción 11                                                       
+      173 +│   ├── prompts/                                              
+      174 +│   │   ├── prompt-01.md              # Conversación de genera
+          +ción 01                                                       
+      175 +│   │   ├── prompt-02.md              # Conversación de genera
+          +ción 02                                                       
+      176 +│   │   ├── prompt-03.md              # Conversación de genera
+          +ción 03                                                       
+      177 +│   │   ├── prompt-04.md              # Conversación de genera
+          +ción 04                                                       
+      178 +│   │   ├── prompt-05.md              # Conversación de genera
+          +ción 05                                                       
+      179 +│   │   ├── prompt-06.md              # Conversación de genera
+          +ción 06                                                       
+      180 +│   │   ├── prompt-07.md              # Conversación de genera
+          +ción 07                                                       
+      181 +│   │   ├── prompt-08.md              # Conversación de genera
+          +ción 08                                                       
+      182 +│   │   ├── prompt-09.md              # Conversación de genera
+          +ción 09                                                       
+      183 +│   │   ├── prompt-10.md              # Conversación de genera
+          +ción 10                                                       
+      184 +│   │   └── prompt-11.md              # Conversación de genera
+          +ción 11                                                       
+      185 +│   └── pruebas/                                              
+      186 +│       ├── plan-pruebas.md           # Plan de pruebas       
+      187 +│       ├── revision-suite.md         # Revisión crítica de la
+          + suite                                                        
+      188 +│       ├── trazabilidad.md           # Requisitos, tests y de
+          +fectos conocidos                                              
+      189 +│       ├── generar_trazabilidad.py   # Script que genera traz
+          +abilidad.md                                                   
+      190 +│       ├── prompts/                                          
+      191 +│       │   ├── prompt-00.md          # Sesión piloto: CLAUDE.
+          +md y plan de pruebas                                          
+      192 +│       │   ├── prompt-01.md          # Entorno de pruebas    
+      193 +│       │   ├── prompt-02.md          # Fixtures base y test d
+          +e humo                                                        
+      194 +│       │   ├── prompt-03.md          # Unitarias de validació
+          +n                                                             
+      195 +│       │   ├── prompt-04.md          # Filtros, modelos, get_
+          +db y consultas                                                
+      196 +│       │   ├── prompt-05.md          # Integración de crear, 
+          +editar, eliminar y completar                                  
+      197 +│       │   ├── prompt-06.md          # Integración de listado
+          +, CSV, estadísticas y persistencia                            
+      198 +│       │   ├── prompt-07.md          # Interfaz con Playwrigh
+          +t                                                             
+      199 +│       │   ├── prompt-08.md          # Revisión, trazabilidad
+          + y documentación                                              
+      200 +│       │   └── prompt-09.md          # Documentación final   
+      201 +│       └── transcripciones/                                  
+      202 +│           ├── sesion-piloto.txt     # Transcripción de la se
+          +sión piloto                                                   
+      203 +│           ├── sesion-01.txt         # Transcripción de la se
+          +sión 01                                                       
+      204 +│           ├── sesion-02.txt         # Transcripción de la se
+          +sión 02                                                       
+      205 +│           ├── sesion-03.txt         # Transcripción de la se
+          +sión 03                                                       
+      206 +│           ├── sesion-04.txt         # Transcripción de la se
+          +sión 04                                                       
+      207 +│           ├── sesion-05.txt         # Transcripción de la se
+          +sión 05                                                       
+      208 +│           ├── sesion-06.txt         # Transcripción de la se
+          +sión 06                                                       
+      209 +│           ├── sesion-07.txt         # Transcripción de la se
+          +sión 07                                                       
+      210 +│           └── sesion-08.txt         # Transcripción de la se
+          +sión 08                                                       
+      211  ├── static/
+      212  │   └── css/
+      213  │       └── styles.css                # Estilos propios
+      184 -└── templates/                                                
+      185 -    ├── base.html                     # Plantilla base y naveg
+          -ación                                                         
+      186 -    ├── error.html                    # Página de error       
+      187 -    ├── form.html                     # Formulario de tareas  
+      188 -    ├── index.html                    # Listado y filtros de t
+          -areas                                                         
+      189 -    └── stats.html                    # Panel de estadísticas 
+      214 +├── templates/                                                
+      215 +│   ├── base.html                     # Plantilla base y naveg
+          +ación                                                         
+      216 +│   ├── error.html                    # Página de error       
+      217 +│   ├── form.html                     # Formulario de tareas  
+      218 +│   ├── index.html                    # Listado y filtros de t
+          +areas                                                         
+      219 +│   └── stats.html                    # Panel de estadísticas 
+      220 +└── tests/                                                    
+      221 +    ├── conftest.py                   # Fixtures comunes: BD t
+          +emporal, cliente y fecha fija                                 
+      222 +    ├── unit/                                                 
+      223 +    │   ├── test_database.py          # Sesión de base de dato
+          +s (get_db)                                                    
+      224 +    │   ├── test_filters.py           # Validación de filtros 
+      225 +    │   ├── test_models.py            # Modelo Task y enums   
+      226 +    │   └── test_schemas.py           # Validación de formular
+          +ios                                                           
+      227 +    ├── integration/                                          
+      228 +    │   ├── conftest.py               # Fixtures de integració
+          +n                                                             
+      229 +    │   ├── helpers.py                # Utilidades compartidas
+      230 +    │   ├── test_create_edit.py       # Crear y editar        
+      231 +    │   ├── test_delete_toggle.py     # Eliminar y completar  
+      232 +    │   ├── test_export_stats.py      # Exportación CSV y esta
+          +dísticas                                                      
+      233 +    │   ├── test_listing.py           # Listado, filtros y bús
+          +queda                                                         
+      234 +    │   ├── test_persistence.py       # Persistencia en SQLite
+      235 +    │   ├── test_queries.py           # Consultas de filtrado 
+          +y orden                                                       
+      236 +    │   ├── test_smoke.py             # Prueba de humo        
+      237 +    │   └── test_task_defaults.py     # Valores por defecto de
+          + una tarea                                                    
+      238 +    └── e2e/                                                  
+      239 +        ├── conftest.py               # Servidor real para el 
+          +navegador                                                     
+      240 +        └── test_ui.py                # Pruebas de interfaz co
+          +n Playwright                                                  
+      241  ```
+      242 
+      243  ## Generación del código
+
+● Update(README.md)
+  ⎿  Added 2 lines, removed 1 line
+      242 
+      243  ## Generación del código
+      244 
+      245 -Todo el código de TaskFlow se ha generado con **GitHub Copilot
+          - Chat en modo Ask**. Las conversaciones se encuentran en [`doc
+          -s/prompts/`](docs/prompts/).                                  
+          \ No newline at end of file
+      245 +- **Actividad 1, la aplicación:** se generó con **GitHub Copil
+          +ot Chat en modo Ask**. Las conversaciones se encuentran en [`d
+          +ocs/prompts/`](docs/prompts/). La versión entregada es la del 
+          +tag [`v1.0-act1`](https://github.com/Enrifalosaurio/TaskFlow/t
+          +ree/v1.0-act1).                                               
+      246 +- **Actividad 2, la batería de pruebas:** se generó con **Clau
+          +de Code**. Los prompts se encuentran en [`docs/pruebas/prompts
+          +/`](docs/pruebas/prompts/).                                   
+          \ No newline at end of file
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● La suite sigue en verde (229 passed, 15 xfailed). El código de salida 2 es del
+  ls con el que comprobé que no existe taskflow.db. Ahora redacto el prompt 09
+  y compruebo el árbol y los enlaces.
+
+● Write(docs\pruebas\prompts\prompt-09.md)
+  ⎿  Wrote 44 lines to docs\pruebas\prompts\prompt-09.md
+       1 # Prompt 09. Documentación final
+       2
+       3 **Fecha:** 14/12/2026
+       4
+       5 **Herramienta y modelo:** Claude Code (extensión de VS Code), `c
+         laude-sonnet-5-5`, con modo plan.
+       6
+       7 ## Prompt exacto
+       8
+       9 ```text
+     … +35 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● He hecho las cuatro tareas de documentación, sin tocar la app ni los tests.
+  python -m pytest -q sigue en verde: 229 passed, 15 xfailed, con un aviso de
+  obsolescencia sobre httpx que viene de una librería.
+
+  - prompt-08.md (docs/pruebas/prompts/prompt-08.md): tiene el commit 46c99ea y
+    la decisión marcada como confirmada por ti.
+  - README.md, estructura: incluye tests/, docs/pruebas/ y los cuatro ficheros
+    de la raíz, uno por línea. He omitido los __init__.py.
+  - README.md, generación del código: he sustituido la frase que atribuía todo
+    el código a Copilot por las dos actividades, con sus enlaces. El tag
+    v1.0-act1 existe en GitHub.
+  - prompt-09.md (docs/pruebas/prompts/prompt-09.md): el commit queda como
+    pendiente y la decisión como propuesta, pendiente de que la confirmes.
+
+  No he hecho commit. El mensaje que propongo es test: documentar la batería de
+  pruebas en el README (prompt-09).
+
+  CLAUDE.md todavía dice que el README atribuye todo el código a GitHub Copilot,
+  y ya no es así. No lo he cambiado porque no me lo pediste; si quieres,
+  actualizo esa frase.

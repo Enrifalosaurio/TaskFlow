@@ -156,39 +156,91 @@ Los `xfail` son defectos confirmados de la aplicación que todavía no se han co
 ```text
 TaskFlow/
 ├── README.md                         # Guía del proyecto
+├── CLAUDE.md                         # Reglas y contexto para Claude Code
 ├── database.py                       # Configuración de SQLite y sesiones SQLAlchemy
 ├── main.py                           # Aplicación FastAPI y rutas
 ├── models.py                         # Modelos y opciones de tareas
 ├── requirements.txt                  # Dependencias de Python
+├── requirements-dev.txt              # Dependencias de las pruebas
+├── pytest.ini                        # Configuración de pytest y marcadores
+├── .coveragerc                       # Configuración de la cobertura
 ├── schemas.py                        # Validación de datos con Pydantic
 ├── taskflow.db                       # Base de datos SQLite local
 ├── docs/
 │   ├── arquitectura.md               # Arquitectura de la aplicación
 │   ├── idea.md                       # Descripción e idea del proyecto
 │   ├── requisitos.md                 # Requisitos funcionales y no funcionales
-│   └── prompts/
-│       ├── prompt-01.md              # Conversación de generación 01
-│       ├── prompt-02.md              # Conversación de generación 02
-│       ├── prompt-03.md              # Conversación de generación 03
-│       ├── prompt-04.md              # Conversación de generación 04
-│       ├── prompt-05.md              # Conversación de generación 05
-│       ├── prompt-06.md              # Conversación de generación 06
-│       ├── prompt-07.md              # Conversación de generación 07
-│       ├── prompt-08.md              # Conversación de generación 08
-│       ├── prompt-09.md              # Conversación de generación 09
-│       ├── prompt-10.md              # Conversación de generación 10
-│       └── prompt-11.md              # Conversación de generación 11
+│   ├── prompts/
+│   │   ├── prompt-01.md              # Conversación de generación 01
+│   │   ├── prompt-02.md              # Conversación de generación 02
+│   │   ├── prompt-03.md              # Conversación de generación 03
+│   │   ├── prompt-04.md              # Conversación de generación 04
+│   │   ├── prompt-05.md              # Conversación de generación 05
+│   │   ├── prompt-06.md              # Conversación de generación 06
+│   │   ├── prompt-07.md              # Conversación de generación 07
+│   │   ├── prompt-08.md              # Conversación de generación 08
+│   │   ├── prompt-09.md              # Conversación de generación 09
+│   │   ├── prompt-10.md              # Conversación de generación 10
+│   │   └── prompt-11.md              # Conversación de generación 11
+│   └── pruebas/
+│       ├── plan-pruebas.md           # Plan de pruebas
+│       ├── revision-suite.md         # Revisión crítica de la suite
+│       ├── trazabilidad.md           # Requisitos, tests y defectos conocidos
+│       ├── generar_trazabilidad.py   # Script que genera trazabilidad.md
+│       ├── prompts/
+│       │   ├── prompt-00.md          # Sesión piloto: CLAUDE.md y plan de pruebas
+│       │   ├── prompt-01.md          # Entorno de pruebas
+│       │   ├── prompt-02.md          # Fixtures base y test de humo
+│       │   ├── prompt-03.md          # Unitarias de validación
+│       │   ├── prompt-04.md          # Filtros, modelos, get_db y consultas
+│       │   ├── prompt-05.md          # Integración de crear, editar, eliminar y completar
+│       │   ├── prompt-06.md          # Integración de listado, CSV, estadísticas y persistencia
+│       │   ├── prompt-07.md          # Interfaz con Playwright
+│       │   ├── prompt-08.md          # Revisión, trazabilidad y documentación
+│       │   └── prompt-09.md          # Documentación final
+│       └── transcripciones/
+│           ├── sesion-piloto.txt     # Transcripción de la sesión piloto
+│           ├── sesion-01.txt         # Transcripción de la sesión 01
+│           ├── sesion-02.txt         # Transcripción de la sesión 02
+│           ├── sesion-03.txt         # Transcripción de la sesión 03
+│           ├── sesion-04.txt         # Transcripción de la sesión 04
+│           ├── sesion-05.txt         # Transcripción de la sesión 05
+│           ├── sesion-06.txt         # Transcripción de la sesión 06
+│           ├── sesion-07.txt         # Transcripción de la sesión 07
+│           └── sesion-08.txt         # Transcripción de la sesión 08
 ├── static/
 │   └── css/
 │       └── styles.css                # Estilos propios
-└── templates/
-    ├── base.html                     # Plantilla base y navegación
-    ├── error.html                    # Página de error
-    ├── form.html                     # Formulario de tareas
-    ├── index.html                    # Listado y filtros de tareas
-    └── stats.html                    # Panel de estadísticas
+├── templates/
+│   ├── base.html                     # Plantilla base y navegación
+│   ├── error.html                    # Página de error
+│   ├── form.html                     # Formulario de tareas
+│   ├── index.html                    # Listado y filtros de tareas
+│   └── stats.html                    # Panel de estadísticas
+└── tests/
+    ├── conftest.py                   # Fixtures comunes: BD temporal, cliente y fecha fija
+    ├── unit/
+    │   ├── test_database.py          # Sesión de base de datos (get_db)
+    │   ├── test_filters.py           # Validación de filtros
+    │   ├── test_models.py            # Modelo Task y enums
+    │   └── test_schemas.py           # Validación de formularios
+    ├── integration/
+    │   ├── conftest.py               # Fixtures de integración
+    │   ├── helpers.py                # Utilidades compartidas
+    │   ├── test_create_edit.py       # Crear y editar
+    │   ├── test_delete_toggle.py     # Eliminar y completar
+    │   ├── test_export_stats.py      # Exportación CSV y estadísticas
+    │   ├── test_listing.py           # Listado, filtros y búsqueda
+    │   ├── test_persistence.py       # Persistencia en SQLite
+    │   ├── test_queries.py           # Consultas de filtrado y orden
+    │   ├── test_smoke.py             # Prueba de humo
+    │   └── test_task_defaults.py     # Valores por defecto de una tarea
+    └── e2e/
+        ├── conftest.py               # Servidor real para el navegador
+        └── test_ui.py                # Pruebas de interfaz con Playwright
 ```
 
 ## Generación del código
 
-Todo el código de TaskFlow se ha generado con **GitHub Copilot Chat en modo Ask**. Las conversaciones se encuentran en [`docs/prompts/`](docs/prompts/).
+- **Actividad 1, la aplicación:** se generó con **GitHub Copilot Chat en modo Ask**. Las conversaciones se encuentran en [`docs/prompts/`](docs/prompts/). La versión entregada es la del tag [`v1.0-act1`](https://github.com/Enrifalosaurio/TaskFlow/tree/v1.0-act1).
+- **Actividad 2, la batería de pruebas:** se generó con **Claude Code**. Los prompts se encuentran en [`docs/pruebas/prompts/`](docs/pruebas/prompts/).
