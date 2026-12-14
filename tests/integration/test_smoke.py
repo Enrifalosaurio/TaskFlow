@@ -11,16 +11,7 @@ def test_list_with_empty_database_returns_200(client):
     response = client.get("/")
 
     assert response.status_code == 200
-
-
-def test_created_task_appears_in_list(client, make_task):
-    """RF-02: una tarea guardada aparece en el listado."""
-    make_task(title="Entregar la práctica de pruebas")
-
-    response = client.get("/")
-
-    assert response.status_code == 200
-    assert "Entregar la práctica de pruebas" in response.text
+    assert "Todavía no tienes tareas" in response.text
 
 
 def test_stylesheet_is_served(client):

@@ -85,8 +85,9 @@ def test_cancel_delete_keeps_task(page: Page, make_task, db_session):
     assert db_session.get(Task, task.id) is not None
 
 
-def test_confirm_delete_removes_task(page: Page, make_task):
-    """RF-04: confirmar en el modal elimina la tarea y muestra la alerta."""
+def test_confirm_delete_removes_task(page: Page, make_task, db_session):
+    """RF-04: confirmar en el modal elimina solo esa tarea y muestra la alerta."""
+    make_task(title="Conservar apuntes")
     make_task(title="Entregar la práctica")
     page.goto("/")
 
@@ -95,26 +96,31 @@ def test_confirm_delete_removes_task(page: Page, make_task):
 
     expect(page.get_by_role("status")).to_contain_text("Tarea eliminada")
     expect(task_row(page, "Entregar la práctica")).to_have_count(0)
-    expect(page.get_by_text("Todavía no tienes tareas")).to_be_visible()
+    expect(task_row(page, "Conservar apuntes")).to_be_visible()
+    assert db_session.scalars(select(Task.title)).all() == ["Conservar apuntes"]
 
 
 def test_complete_and_reopen_task(page: Page, make_task):
-    """RF-05: el botón de la fila completa la tarea y después la reabre."""
+    """RF-05: el botón de la fila completa y reabre solo su tarea."""
+    make_task(title="Ordenar la mesa")
     make_task(title="Repasar apuntes")
     page.goto("/")
     row = task_row(page, "Repasar apuntes")
+    other = task_row(page, "Ordenar la mesa")
 
     row.get_by_role("button", name="Completar").click()
 
     expect(page.get_by_role("status")).to_contain_text("Tarea completada")
     expect(row.get_by_text("Completada", exact=True)).to_be_visible()
     expect(row.get_by_role("button", name="Reabrir")).to_be_visible()
+    expect(other.get_by_text("Pendiente", exact=True)).to_be_visible()
 
     row.get_by_role("button", name="Reabrir").click()
 
     expect(page.get_by_role("status")).to_contain_text("Tarea reabierta")
     expect(row.get_by_text("Pendiente", exact=True)).to_be_visible()
     expect(row.get_by_role("button", name="Completar")).to_be_visible()
+    expect(other.get_by_text("Pendiente", exact=True)).to_be_visible()
 
 
 def test_filter_by_priority(page: Page, make_task):

@@ -7,6 +7,7 @@ import io
 import json
 import re
 from datetime import date, datetime, timedelta
+from html.parser import HTMLParser
 
 import pytest
 
@@ -25,6 +26,14 @@ HEADER = [
     "Fecha de creación",
 ]
 
+CARD_TITLES = (
+    "Total de tareas",
+    "Completadas",
+    "Pendientes",
+    "Vencidas",
+    "% completadas",
+)
+
 
 def read_csv(response) -> list[list[str]]:
     """Comprueba que la respuesta es 200 y devuelve las filas del CSV."""
@@ -33,25 +42,61 @@ def read_csv(response) -> list[list[str]]:
     return list(csv.reader(io.StringIO(text, newline=""), delimiter=";"))
 
 
+class _StatsParser(HTMLParser):
+    """Lee las tarjetas y los recuentos por la estructura, no por los estilos.
+
+    Una tarjeta es un h2 seguido de su primer párrafo; un recuento, un
+    elemento de lista con dos span: el nombre y un número.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.cards: dict[str, str] = {}
+        self.counts: dict[str, int] = {}
+        self._title = None
+        self._spans = None
+        self._text = ""
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"h2", "p", "span"}:
+            self._text = ""
+        elif tag == "li":
+            self._spans = []
+
+    def handle_data(self, data):
+        self._text += data
+
+    def handle_endtag(self, tag):
+        text = self._text.strip()
+        if tag == "h2":
+            self._title = text
+        elif tag == "p" and self._title:
+            self.cards[self._title] = text
+            self._title = None
+        elif tag == "span" and self._spans is not None:
+            self._spans.append(text)
+        elif tag == "li":
+            if len(self._spans) == 2 and self._spans[1].isdigit():
+                self.counts[self._spans[0]] = int(self._spans[1])
+            self._spans = None
+
+
+def parse_stats(html: str) -> _StatsParser:
+    """Analiza la página de estadísticas."""
+    parser = _StatsParser()
+    parser.feed(html)
+    return parser
+
+
 def card_values(html: str) -> dict[str, str]:
     """Devuelve el valor de cada tarjeta de resumen, indexado por su título."""
-    return dict(
-        re.findall(
-            r'<h2 class="h6 text-secondary">([^<]+)</h2>\s*'
-            r'<p class="display-6[^"]*">([^<]+)</p>',
-            html,
-        )
-    )
+    cards = parse_stats(html).cards
+    return {title: cards[title] for title in CARD_TITLES if title in cards}
 
 
 def list_counts(html: str) -> dict[str, int]:
     """Devuelve los recuentos de las listas de prioridad y de categoría."""
-    items = re.findall(
-        r"<span>([^<]+)</span>\s*"
-        r'<span class="badge text-bg-primary rounded-pill">(\d+)</span>',
-        html,
-    )
-    return {name: int(count) for name, count in items}
+    return parse_stats(html).counts
 
 
 def chart_data(html: str, name: str):
@@ -131,7 +176,7 @@ def test_export_writes_every_field(client, make_task):
     ],
 )
 def test_export_respects_filters(client, make_task, params, expected):
-    """RF-12, RF-06, RF-09: el CSV solo contiene las tareas que cumplen el filtro."""
+    """RF-12, RF-06, RF-09, RF-10: el CSV respeta los filtros recibidos."""
     make_task(
         title="Informe",
         priority=Priority.ALTA,
@@ -176,13 +221,18 @@ def test_export_quotes_special_characters(client, make_task):
     raises=AssertionError,
     reason="Defecto 5: el CSV no neutraliza las fórmulas de hoja de cálculo",
 )
-def test_export_neutralizes_formulas(client, make_task):
+@pytest.mark.parametrize(
+    "title",
+    ["=1+1", "+1+1", "-1+1", "@SUM(1)"],
+    ids=["igual", "mas", "menos", "arroba"],
+)
+def test_export_neutralizes_formulas(client, make_task, title):
     """RF-12: un título que parece una fórmula no se exporta como tal."""
-    make_task(title="=1+1")
+    make_task(title=title)
 
     rows = read_csv(client.get("/export.csv"))
 
-    assert not rows[1][1].startswith("=")
+    assert not rows[1][1].startswith(title[0])
 
 
 # --- Estadísticas -----------------------------------------------------------
@@ -205,7 +255,7 @@ def test_stats_without_tasks(client):
 
 
 def test_stats_with_known_data(client, make_task, fixed_today):
-    """RF-11: recuentos, vencidas y datos de los gráficos con datos conocidos."""
+    """RF-11, RF-07: recuentos, vencidas y datos de los gráficos."""
     today = fixed_today()
     yesterday = today - timedelta(days=1)
     # Vencidas: solo las dos pendientes con fecha anterior a hoy.
@@ -243,6 +293,7 @@ def test_stats_with_known_data(client, make_task, fixed_today):
         "Trabajo": 3,
         "Personal": 1,
     }
+    assert "chart.js" in response.text
     assert chart_data(response.text, "statusLabels") == ["Completadas", "Pendientes"]
     assert chart_data(response.text, "statusData") == [2, 4]
     assert chart_data(response.text, "priorityLabels") == ["alta", "media", "baja"]
@@ -250,11 +301,11 @@ def test_stats_with_known_data(client, make_task, fixed_today):
 
 
 def test_stats_percentage_is_rounded_to_one_decimal(client, make_task):
-    """RF-11: con 1 de 3 tareas completadas se muestra un 33.3 %."""
+    """RF-11: con 2 de 3 tareas completadas se redondea a 66.7 %."""
     make_task(completed=True)
-    make_task()
+    make_task(completed=True)
     make_task()
 
     response = client.get("/stats")
 
-    assert card_values(response.text)["% completadas"] == "33.3%"
+    assert card_values(response.text)["% completadas"] == "66.7%"

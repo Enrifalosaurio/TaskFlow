@@ -1,0 +1,662 @@
+
+❯ /clear
+
+❯ Sigue las reglas de @CLAUDE.md. Contexto: @docs/pruebas/plan-pruebas.md y
+  todo tests/.
+
+  Mantenimiento: en docs/pruebas/prompts/prompt-07.md pon el commit real
+  (git log -1) y marca la decisión como confirmada por mí.
+
+  Objetivo 1, revisión crítica: revisa toda la suite como lo haría un revisor
+  exigente y busca tests duplicados o redundantes, aserciones débiles (que
+  pasarían aunque la app fallara), tests frágiles (dependientes del orden, de
+  la hora o de textos HTML demasiado concretos), fixtures mejorables, nombres o
+  docstrings poco claros, y huecos frente a las secciones 2 y 6 del plan.
+  Escribe el resultado en docs/pruebas/revision-suite.md: una tabla con
+  hallazgo, fichero/test, gravedad y propuesta. Antes de cambiar nada,
+  muéstramela y espera a que te diga cuáles aplicar.
+
+  Objetivo 2, tras mi respuesta: aplica las mejoras que acepte y anota en
+  revision-suite.md cuáles se aplicaron y cuáles no, con el motivo.
+
+  Objetivo 3: crea docs/pruebas/trazabilidad.md con una tabla requisito ->
+  ficheros de test -> número de tests -> nivel (unit/integration/e2e), para
+  RF-01..RF-12 y RNF-01..RNF-04, sacada de los docstrings reales (cuéntalos
+  con un script, no a mano). Añade otra tabla con los defectos 1-8 del plan:
+  estado (confirmado/descartado/documentado), test que lo prueba y marca xfail.
+
+  Restricciones: no toques el código de la app.
+
+  Terminado cuando: "python -m pytest -v -rxX" siga en verde (dime el nuevo
+  total) y "python -m pytest --cov --cov-report=term-missing" mantenga la
+  cobertura.
+
+  Al final, redacta docs/pruebas/prompts/prompt-08.md con la misma plantilla y
+  proponme el commit.
+  ⎿  Read CLAUDE.md (59 lines)
+  ⎿  Read docs\pruebas\plan-pruebas.md (208 lines)
+
+● Estamos en modo plan, así que de momento solo leo. Empiezo por toda la carpeta
+  de tests y los prompts anteriores.
+
+  Searched for 2 patterns, read 22 files, ran 2 shell commands (ctrl+o to expand)
+
+● He leído toda la suite (230 tests recogidos, que cuadran con 221 passed + 9
+  xfailed), la app y las plantillas. Guardo en el plan el borrador de la
+  revisión.
+
+● Updated plan
+  ⎿  /plan to preview
+  ⎿  Error: The user doesn't want to proceed with this tool use. The tool use
+     was rejected (eg. if it was a file edit, the new_string was NOT written to
+     the file). The user provided the following reason for the rejection:  Add
+     this to the plan:
+     Objetivo 4: añade al README.md una sección "Pruebas" (sin tocar el resto):
+     instalar requirements-dev.txt y "playwright install chromium"; ejecutar
+     toda la suite, por marcador (unit, integration, e2e) y la rápida sin e2e
+     (-m "not e2e"); cobertura en terminal y en HTML (htmlcov/); informe
+     pytest-html en reports/; ver los e2e en navegador visible (--headed
+     --slowmo 500); aviso de que los e2e necesitan internet por el CDN de
+     Bootstrap; resumen de resultados actuales (tests, xfail y cobertura) con
+     enlace a docs/pruebas/trazabilidad.md y a los defectos conocidos. Comandos
+     para PowerShell. Comprueba que cada comando del README funciona.
+
+● Añado el objetivo 4 al plan. Antes miro el README, las dependencias y el
+  .gitignore.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Approved Claude's plan
+  ⎿  Plan saved to: C:\Users\enrique\.claude\plans\pasted-content-id-50a6-sigue-
+     jaunty-globe-of-32f49a77-85ae-452d-869e-d8ebe623bfa3.md · /plan to edit
+     prompt-08: mantenimiento, revisión crítica de la suite y trazabilidad
+
+     Contexto
+
+     La suite (230 tests recogidos: 221 passed + 9 xfailed) está completa según
+     el plan de pruebas. Falta revisarla con ojo crítico, aplicar solo las
+     mejoras que aceptes y documentar la trazabilidad requisito → tests y el
+     estado de los defectos 1-8. No se toca el código de la app.
+
+     Fase 1: se ejecuta al aprobar este plan, y después PARO
+
+     1. Mantenimiento en docs/pruebas/prompts/prompt-07.md: commit 2f73583 y
+        «Decisión (confirmada por Enrique)», con el formato de prompt-06.md.
+     2. Crear docs/pruebas/revision-suite.md con la tabla de abajo (hallazgo,
+        fichero/test, gravedad, propuesta).
+     3. Mostrártela y esperar a que digas qué IDs aplicar. No cambio ningún test
+        antes.
+
+     Borrador de hallazgos
+
+     ID: H01
+     Hallazgo: El borrado en la interfaz se prueba con una sola tarea: un
+       modal que apunte a otro id no se detectaría
+     Fichero / test: e2e/test_ui.py › test_confirm_delete_removes_task,
+       test_complete_and_reopen_task
+     Gravedad: Alta
+     Propuesta: Dos tareas; actuar sobre la segunda y comprobar que la otra
+       no cambia
+     ────────────────────────────────────────
+     ID: H02
+     Hallazgo: Nada prueba que el enlace «Exportar CSV» lleve los filtros
+       activos
+     Fichero / test: hueco RF-12
+     Gravedad: Alta
+     Propuesta: Test en test_listing.py que lea el href con filtros y lo
+       descargue
+     ────────────────────────────────────────
+     ID: H03
+     Hallazgo: No se prueba que editar permita vaciar descripción y fecha
+     Fichero / test: hueco RF-03, test_create_edit.py
+     Gravedad: Alta
+     Propuesta: Test de edición con "" en ambos; en la BD quedan None
+     ────────────────────────────────────────
+     ID: H04
+     Hallazgo: Las <option> fijas de form.html no se comparan con los enums
+       (riesgo de RF-10, sección 2)
+     Fichero / test: hueco RF-10
+     Gravedad: Alta
+     Propuesta: Test que compare las opciones del formulario y de los
+       filtros con Priority y Category
+     ────────────────────────────────────────
+     ID: H05
+     Hallazgo: Varios docstrings omiten requisitos que sí prueban, lo que
+       falsearía la trazabilidad
+     Fichero / test: test_invalid_form_… (falta RF-01, RF-03),
+       test_invalid_filter_shows_error_page (RF-12),
+       test_export_respects_filters (RF-10), test_stats_with_known_data
+       (RF-07)
+     Gravedad: Alta
+     Propuesta: Completar los docstrings
+     ────────────────────────────────────────
+     ID: H06
+     Hallazgo: El defecto 5 solo prueba =; el plan cita =, +, -, @
+     Fichero / test: test_export_neutralizes_formulas
+     Gravedad: Media
+     Propuesta: Parametrizar los 4 (+3 xfail)
+     ────────────────────────────────────────
+     ID: H07
+     Hallazgo: El defecto 4 solo prueba GET /edit
+     Fichero / test: test_edit_with_non_numeric_id_returns_404
+     Gravedad: Media
+     Propuesta: Añadir delete y toggle (+xfail)
+     ────────────────────────────────────────
+     ID: H08
+     Hallazgo: El defecto 7 solo se prueba en el schema, no contra la app
+       (lo exige la sección 6)
+     Fichero / test: test_blank_description_is_kept_as_is
+     Gravedad: Media
+     Propuesta: Añadir test por HTTP que compruebe la BD
+     ────────────────────────────────────────
+     ID: H09
+     Hallazgo: El alta solo con campos obligatorios, el recorte del título y
+       los 200 caracteres no se prueban por HTTP
+     Fichero / test: hueco RF-01
+     Gravedad: Media
+     Propuesta: Test parametrizado en test_create_edit.py
+     ────────────────────────────────────────
+     ID: H10
+     Hallazgo: La aserción exige que class="table-danger" sea el único
+       atributo de la fila
+     Fichero / test: test_pending_task_is_highlighted,
+       test_past_due_date_is_accepted
+     Gravedad: Media
+     Propuesta: Comprobar que la clase está en la lista de clases
+     ────────────────────────────────────────
+     ID: H11
+     Hallazgo: Las regex dependen de clases de Bootstrap (h6 text-secondary,
+       rounded-pill)
+     Fichero / test: test_export_stats.py › card_values, list_counts
+     Gravedad: Media
+     Propuesta: Extraer por estructura con HTMLParser
+     ────────────────────────────────────────
+     ID: H12
+     Hallazgo: Solo comprueba el 200, aunque el docstring dice «muestra el
+       listado sin tareas»; el estado vacío sin filtros no se prueba en
+       integración
+     Fichero / test: test_smoke.py ›
+       test_list_with_empty_database_returns_200
+     Gravedad: Media
+     Propuesta: Comprobar «Todavía no tienes tareas»
+     ────────────────────────────────────────
+     ID: H13
+     Hallazgo: Redundante: 1 de 3 da el mismo 33.3 % que el test de datos
+       conocidos (2 de 6)
+     Fichero / test: test_stats_percentage_is_rounded_to_one_decimal
+     Gravedad: Media
+     Propuesta: Cambiar a 2 de 3 (66.7 %), que distingue redondear de
+       truncar
+     ────────────────────────────────────────
+     ID: H14
+     Hallazgo: Helpers y constantes duplicados, y una copia más débil de
+       assert_not_found_page
+     Fichero / test: test_create_edit.py, test_delete_toggle.py
+     Gravedad: Media
+     Propuesta: Moverlos a tests/integration/helpers.py
+     ────────────────────────────────────────
+     ID: H15
+     Hallazgo: Completar/reabrir no comprueba que el resto de campos siga
+       igual
+     Fichero / test: test_toggle_changes_state_and_redirects
+     Gravedad: Baja
+     Propuesta: Comparar la fila completa
+     ────────────────────────────────────────
+     ID: H16
+     Hallazgo: Con gráficos no se comprueba que se cargue Chart.js (solo su
+       ausencia sin datos)
+     Fichero / test: test_stats_with_known_data
+     Gravedad: Baja
+     Propuesta: Añadir la aserción
+     ────────────────────────────────────────
+     ID: H17
+     Hallazgo: El defecto 1 no prueba la segunda parte: buscar TITULO sin
+       tilde
+     Fichero / test: test_search_ignores_case_in_accented_letters
+     Gravedad: Baja
+     Propuesta: Parametrizar (+1 xfail)
+     ────────────────────────────────────────
+     ID: H18
+     Hallazgo: Marcado unit pero usa base de datos
+     Fichero / test: test_models.py › test_saved_task_gets_default_values
+     Gravedad: Baja
+     Propuesta: Marcarlo integration
+     ────────────────────────────────────────
+     ID: H19
+     Hallazgo: Duplicado del test de test_listing.py
+     Fichero / test: test_smoke.py › test_created_task_appears_in_list
+     Gravedad: Baja
+     Propuesta: Eliminarlo
+     ────────────────────────────────────────
+     ID: H20
+     Hallazgo: Orden y filtros repetidos en consulta, HTML y CSV
+     Fichero / test: test_queries.py, test_listing.py, test_export_stats.py
+     Gravedad: Baja
+     Propuesta: No tocar: cada nivel cubre una capa distinta
+     ────────────────────────────────────────
+     ID: H21
+     Hallazgo: Aserciones que no aportan (second_engine is not first_engine;
+       db_session.get tras task_states)
+     Fichero / test: test_persistence.py, test_delete_toggle.py
+     Gravedad: Baja
+     Propuesta: Quitarlas
+
+     Fragilidad por hora u orden: no he encontrado problemas. Las fechas
+     sensibles usan fixed_today o márgenes amplios, y cada test parte de una
+     base vacía.
+
+     Fase 2: tras tu respuesta
+
+     - Aplicar solo los IDs aceptados, reutilizando make_task, client,
+       fixed_today (tests/conftest.py), snapshot y parse_form
+       (test_create_edit.py) y table_rows (test_listing.py).
+     - Añadir a revision-suite.md las columnas «Aplicado» y «Motivo».
+     - Si un test nuevo revela un fallo de la app, informo y lo marco xfail, sin
+       corregirlo.
+
+     Fase 3: trazabilidad y cierre
+
+     - docs/pruebas/generar_trazabilidad.py: recoge los tests con pytest
+       --collect-only mediante un pequeño plugin, lee el docstring y el marcador
+       reales y genera las tablas. Se guarda en el repo para poder
+       regenerarlas.
+     - docs/pruebas/trazabilidad.md:
+       - Requisito → ficheros → número de tests (casos recogidos y funciones) →
+         nivel, para RF-01..RF-12 y RNF-01..RNF-04. RNF-04 saldrá con 0
+         (revisión manual).
+       - Defectos 1-8 → estado (confirmado/descartado/documentado), test y marca
+         xfail, contrastado con la salida de -rxX.
+
+     Fase 4: sección «Pruebas» en README.md (objetivo 4)
+
+     Una sección nueva entre «URLs útiles» y «Estructura del proyecto», sin
+     tocar el resto. Comandos para PowerShell, desde la raíz y con .venv
+     activado:
+
+     ┌─────────────────────┬──────────────────────────────────────────────┐
+     │      Contenido      │                   Comando                    │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ Instalación         │ pip install -r requirements-dev.txt y        │
+     │                     │ playwright install chromium                  │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ Toda la suite       │ python -m pytest                             │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ Por marcador        │ python -m pytest -m unit, -m integration, -m │
+     │                     │  e2e                                         │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ Suite rápida        │ python -m pytest -m "not e2e"                │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ Cobertura en        │ python -m pytest --cov                       │
+     │ terminal            │ --cov-report=term-missing                    │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ Cobertura en HTML   │ python -m pytest --cov --cov-report=html     │
+     │ (htmlcov/)          │                                              │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ Informe en reports/ │ python -m pytest --html=reports/pytest.html  │
+     │                     │ --self-contained-html                        │
+     ├─────────────────────┼──────────────────────────────────────────────┤
+     │ E2E visibles        │ python -m pytest -m e2e --headed --slowmo    │
+     │                     │ 500                                          │
+     └─────────────────────┴──────────────────────────────────────────────┘
+
+     Además:
+     - Aviso de que los e2e necesitan internet, porque Bootstrap se carga por
+       CDN.
+     - Resumen de resultados (tests, xfail y cobertura), con las cifras de la
+       ejecución final, después de la Fase 2.
+     - Enlaces a docs/pruebas/trazabilidad.md y a su tabla de defectos conocidos
+       (#defectos-conocidos).
+
+     Comprobación: ejecuto en PowerShell cada comando tal como queda escrito. La
+     instalación la pruebo además en un entorno virtual nuevo dentro del
+     directorio temporal de la sesión. El modo --headed abrirá una ventana de
+     Chromium en tu escritorio. Compruebo que existen htmlcov/index.html y
+     reports/pytest.html (ambas carpetas ya están en .gitignore) y que los
+     enlaces apuntan a algo real.
+
+     Cierre
+
+     - docs/pruebas/prompts/prompt-08.md con la misma plantilla, incluido el
+       objetivo 4.
+     - Proponer el commit, sin hacerlo: test: revisar la suite, añadir
+       trazabilidad y documentar las pruebas (prompt-08).
+     - Avisarte, sin cambiarlo: el README dice que «todo el código» se generó
+       con Copilot, y las pruebas se han generado con Claude Code.
+
+     Verificación
+
+     Antes de cambiar tests, tomo la cobertura de referencia. Al final:
+
+     python -m pytest -v -rxX
+     python -m pytest --cov --cov-report=term-missing
+     Deben quedar en verde, con la cobertura igual o mayor que la de referencia
+     y sin crear ni modificar taskflow.db. Te doy el nuevo total.
+
+● Plan aprobado. Hago la fase 1: mantenimiento y el fichero de revisión, sin
+  tocar ningún test.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(docs\pruebas\prompts\prompt-07.md)
+  ⎿  Added 2 lines, removed 2 lines
+      70  - **¿Funcionó a la primera?:** sí. Los 8 tests pasaron en la pr
+          imera ejecución.
+      71  - **Iteraciones automáticas:** ninguna.
+      72  - **Cambios que rechacé y motivo:** ninguno.
+      73 -- **Commit:** pendiente. Mensaje propuesto: `test: añadir prueb
+         -as de interfaz e2e con Playwright (prompt-07)`.                
+      74 -- **Decisión (propuesta, pendiente de confirmar):** aceptar las
+         - pruebas y dejar el desplazamiento de la tabla en móvil como co
+         -mportamiento esperado de `.table-responsive`.                  
+      73 +- **Commit:** `2f73583` «test: añadir pruebas de interfaz e2e c
+         +on Playwright (prompt-07)».                                    
+      74 +- **Decisión (confirmada por mí):** aceptar las pruebas y dejar
+         + el desplazamiento de la tabla en móvil como comportamiento esp
+         +erado de `.table-responsive`.                                  
+
+● Write(docs\pruebas\revision-suite.md)
+  ⎿  Wrote 37 lines to docs\pruebas\revision-suite.md
+      1 # Revisión crítica de la suite de pruebas
+      2
+      3 Revisión de `tests/` en el commit `2f73583` (230 tests recogidos:
+         221 pasan y 9 son `xfail`) frente a las secciones 2 y 6 del [pla
+        n de pruebas](plan-pruebas.md).
+      4
+      5 Se han buscado tests duplicados, aserciones débiles, tests frágil
+        es, fixtures mejorables, nombres o docstrings poco claros y hueco
+        s de cobertura funcional. Los hallazgos salen de leer el código:
+        ninguno se ha comprobado todavía rompiendo la app a propósito.
+     … +32 lines (ctrl+o to expand)
+
+● He actualizado prompt-07.md (docs/pruebas/prompts/prompt-07.md) con el commit
+  2f73583 y la decisión confirmada, y he creado revision-suite.md
+  (docs/pruebas/revision-suite.md). No he cambiado ningún test.
+
+  ┌─────┬──────────┬─────────────────────────────────────────────────────────┐
+  │ ID  │ Gravedad │                  Hallazgo → propuesta                   │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H01 │ Alta     │ El borrado y el completado en la interfaz usan una sola │
+  │     │          │  tarea → usar dos y comprobar que la otra no cambia     │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H02 │ Alta     │ No se prueba que «Exportar CSV» lleve los filtros       │
+  │     │          │ activos → test del enlace                               │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H03 │ Alta     │ No se prueba vaciar descripción y fecha al editar →     │
+  │     │          │ añadirlo                                                │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H04 │ Alta     │ Las opciones fijas de form.html no se comparan con los  │
+  │     │          │ enums → test                                            │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H05 │ Alta     │ Docstrings sin requisitos que sí prueban → completarlos │
+  │     │          │  (afecta a la trazabilidad)                             │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H06 │ Media    │ El defecto 5 solo prueba = → añadir +, -, @ (+3 xfail)  │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H07 │ Media    │ El defecto 4 solo prueba editar → añadir eliminar y     │
+  │     │          │ completar (+xfail)                                      │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H08 │ Media    │ El defecto 7 solo se prueba en el schema → test por     │
+  │     │          │ HTTP                                                    │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H09 │ Media    │ Altas válidas en el límite sin probar por HTTP → test   │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H10 │ Media    │ La aserción del resaltado exige el atributo class       │
+  │     │          │ exacto → buscar la clase                                │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H11 │ Media    │ Regex atadas a clases de Bootstrap → leer por           │
+  │     │          │ estructura                                              │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H12 │ Media    │ El test de listado vacío solo mira el 200 → comprobar   │
+  │     │          │ el texto                                                │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H13 │ Media    │ El test de porcentaje repite el 33.3 % → usar 2 de 3    │
+  │     │          │ (66.7 %)                                                │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H14 │ Media    │ Helpers duplicados → moverlos a un módulo común         │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H15 │ Baja     │ Completar no comprueba los demás campos → comparar la   │
+  │     │          │ fila                                                    │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H16 │ Baja     │ No se comprueba que se cargue Chart.js con datos →      │
+  │     │          │ aserción                                                │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H17 │ Baja     │ El defecto 1 no prueba TITULO sin tilde → añadirlo (+1  │
+  │     │          │ xfail)                                                  │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H18 │ Baja     │ Un test marcado unit usa la base de datos → marcarlo    │
+  │     │          │ integration                                             │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H19 │ Baja     │ Un test de humo duplica el listado → eliminarlo         │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H20 │ Baja     │ Orden y filtros repetidos en tres capas → propongo no   │
+  │     │          │ tocarlo                                                 │
+  ├─────┼──────────┼─────────────────────────────────────────────────────────┤
+  │ H21 │ Baja     │ Aserciones que no aportan → quitarlas                   │
+  └─────┴──────────┴─────────────────────────────────────────────────────────┘
+
+  No he encontrado fragilidad por la hora ni por el orden de ejecución. Los
+  hallazgos salen de leer el código; no he roto la app para comprobarlos.
+
+  ¿Cuáles aplico? Mi recomendación es todos menos H20. Puedes responder, por
+  ejemplo, «todos menos H19 y H20» o «solo H01–H09». Después aplico los que
+  aceptes y sigo con la trazabilidad, la sección «Pruebas» del README y
+  prompt-08.md.
+
+❯ Aplica todos menos H20. En H06, H07 y H17 los nuevos casos van con
+  xfail(strict=True) como el resto. Cuando acabes, ejecuta la suite completa
+  con cobertura, anota en revision-suite.md qué se aplicó y qué no (H20, con el
+  motivo) y sigue con la trazabilidad, el README y prompt-08.md.
+
+● Empiezo tomando la cobertura de referencia y anotando el estado de taskflow.db
+  antes de tocar nada.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Referencia: 221 passed y 9 xfailed, cobertura 99 % (solo dos ramas parciales
+  en main.py), y no existe taskflow.db. Aplico los cambios, empezando por el
+  módulo común (H14) y por crear/editar.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Los 229 tests pasan (15 xfail, 244 casos, con la cobertura igual). Ahora
+  compruebo en una copia de la app, rompiéndola a propósito, que los tests
+  reforzados fallan cuando deben y que los xfail fallan por el motivo esperado.
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Los 7 fallos provocados se detectan y los 15 xfail fallan de verdad con
+  --runxfail. Anoto el resultado en la revisión y escribo el generador de
+  trazabilidad.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(docs\pruebas\generar_trazabilidad.py)
+  ⎿  Wrote 216 lines to docs\pruebas\generar_trazabilidad.py
+       1 # docs/pruebas/generar_trazabilidad.py
+       2 """Genera trazabilidad.md a partir de los docstrings y marcadore
+         s de los tests.
+       3
+       4 Se ejecuta desde la raíz del repositorio:
+       5
+       6     python docs/pruebas/generar_trazabilidad.py
+       7
+       8 Recoge los tests con pytest sin ejecutarlos. Las filas de requis
+         itos salen de
+     … +208 lines (ctrl+o to expand)
+  Ran 1 shell command (ctrl+o to expand)
+
+● La trazabilidad ya se genera desde los docstrings, y el script falla si un
+  test no cita requisito, si tiene más de un nivel o si los xfail no coinciden
+  con el estado del defecto. Ahora actualizo la sección del README. · summary
+
+● Update(README.md)
+  ⎿  Added 51 lines
+      100  - Documentación automática de FastAPI: <http://127.0.0.1:8000/
+           docs>
+      101  - Estadísticas: <http://127.0.0.1:8000/stats>
+      102 
+      103 +## Pruebas                                                    
+      104 +                                                              
+      105 +Los comandos son para PowerShell y se ejecutan desde la raíz d
+          +el repositorio, con el entorno virtual creado y activado (paso
+          +s 1 y 2 de la instalación). No hace falta arrancar la aplicaci
+          +ón: las pruebas usan bases de datos temporales y no tocan `tas
+          +kflow.db`.                                                    
+      106 +                                                              
+      107 +### Instalación                                               
+      108 +                                                              
+      109 +```powershell                                                 
+      110 +pip install -r requirements-dev.txt                           
+      111 +playwright install chromium                                   
+      112 +```                                                           
+      113 +                                                              
+      114 +### Ejecución                                                 
+      115 +                                                              
+      116 +```powershell                                                 
+      117 +python -m pytest                    # toda la suite           
+      118 +python -m pytest -m unit            # solo unitarias          
+      119 +python -m pytest -m integration     # solo integración        
+      120 +python -m pytest -m e2e             # solo interfaz (Playwrigh
+          +t)                                                            
+      121 +python -m pytest -m "not e2e"       # suite rápida, sin navega
+          +dor                                                           
+      122 +```                                                           
+      123 +                                                              
+      124 +> **Los tests e2e necesitan conexión a internet**: Bootstrap s
+          +e carga desde un CDN, y sin él no funcionan el modal de borrad
+          +o, el menú móvil ni el resaltado.                             
+      125 +                                                              
+      126 +Para ver las pruebas de interfaz en un navegador visible y a c
+          +ámara lenta:                                                  
+      127 +                                                              
+      128 +```powershell                                                 
+      129 +python -m pytest -m e2e --headed --slowmo 500                 
+      130 +```                                                           
+      131 +                                                              
+      132 +### Cobertura e informes                                      
+      133 +                                                              
+      134 +```powershell                                                 
+      135 +python -m pytest --cov --cov-report=term-missing              
+          +    # cobertura en la terminal                                
+      136 +python -m pytest --cov --cov-report=html                      
+          +    # cobertura en htmlcov/index.html                         
+      137 +python -m pytest --html=reports/pytest.html --self-contained-h
+          +tml  # informe en reports/pytest.html                         
+      138 +```                                                           
+      139 +                                                              
+      140 +### Resultados actuales                                       
+      141 +                                                              
+      142 +| Medida | Resultado |                                        
+      143 +|---|---|                                                     
+      144 +| Casos de prueba | 244 (111 `unit`, 125 `integration`, 8 `e2e
+          +`) |                                                          
+      145 +| Pasan | 229 |                                               
+      146 +| Fallos esperados (`xfail`) | 15 |                           
+      147 +| Cobertura (líneas y ramas) | 99 % |                         
+      148 +                                                              
+      149 +Los `xfail` son defectos confirmados de la aplicación que toda
+          +vía no se han corregido.                                      
+      150 +                                                              
+      151 +- [Trazabilidad entre requisitos y tests](docs/pruebas/trazabi
+          +lidad.md)                                                     
+      152 +- [Defectos conocidos](docs/pruebas/trazabilidad.md#defectos-c
+          +onocidos)                                                     
+      153 +                                                              
+      154  ## Estructura del proyecto
+      155 
+      156  ```text
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Todos los comandos del README funcionan, también en un entorno virtual recién
+  creado. Queda prompt-08.md y la comprobación final.
+
+● Write(docs\pruebas\prompts\prompt-08.md)
+  ⎿  Wrote 85 lines to docs\pruebas\prompts\prompt-08.md
+       1 # Prompt 08. Revisión de la suite, trazabilidad y documentación
+       2
+       3 **Fecha:** 14/12/2026
+       4
+       5 **Herramienta y modelo:** Claude Code (extensión de VS Code), `c
+         laude-sonnet-5-5`, con modo plan.
+       6
+       7 ## Prompt exacto
+       8
+       9 ```text
+     … +76 lines (ctrl+o to expand)
+
+● Update(docs\pruebas\prompts\prompt-08.md)
+  ⎿  Added 1 line, removed 1 line
+      71  - Mantenimiento: puso el commit `2f73583` en el prompt 07 y mar
+          có la decisión como confirmada.
+      72  - Revisión: 21 hallazgos en `docs/pruebas/revision-suite.md`. A
+          plicó 20; H20 (orden y filtros repetidos en tres capas) se deja
+           porque cada nivel prueba una capa distinta.
+      73  - Para comprobar los tests reforzados rompió a propósito una co
+          pia temporal de la app de siete formas distintas: las siete se
+          detectaron.
+      74 -- `docs/pruebas/trazabilidad.md` la genera `docs/pruebas/genera
+         -r_trazabilidad.py` a partir de los docstrings y marcadores. El 
+         -estado y la descripción de cada defecto están escritos en el sc
+         -ript, que comprueba que las marcas `xfail` cuadren con ellos. R
+         -esultado: 7 requisitos no funcionales y defectos sin cambios de
+         - fondo; 5 defectos confirmados (1 a 5) y 3 documentados (6 a 8)
+         -.                                                              
+      74 +- `docs/pruebas/trazabilidad.md` la genera `docs/pruebas/genera
+         +r_trazabilidad.py` a partir de los docstrings y marcadores. El 
+         +estado y la descripción de cada defecto están escritos en el sc
+         +ript, que comprueba que las marcas `xfail` cuadren con ellos. T
+         +odos los requisitos tienen tests salvo RNF-04, que se revisa a 
+         +mano. Hay 5 defectos confirmados (1 a 5) y 3 documentados (6 a 
+         +8); ninguno descartado.                                        
+      75  - Sección «Pruebas» en el README. Todos sus comandos se ejecuta
+          ron en PowerShell; la instalación se probó además en un entorno
+           virtual nuevo (el navegador Chromium ya estaba descargado en e
+          l equipo).
+      76  - No modificó el código de la app.
+      77  - Verificación: `python -m pytest -v -rxX` da 229 passed y 15 x
+          failed (antes, 221 y 9). La cobertura total se mantiene en el 9
+          9 %. No se crea `taskflow.db`.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Todo hecho y en verde. python -m pytest -v -rxX da 229 passed y 15 xfailed
+  (244 casos; antes, 221 y 9). La cobertura se mantiene en el 99 %, con
+  schemas.py, models.py y database.py al 100 %. No he tocado el código de la app
+  ni se ha creado taskflow.db.
+
+  - Revisión: apliqué 20 de los 21 hallazgos, y H20 queda anotado con su motivo
+    en revision-suite.md (docs/pruebas/revision-suite.md). Rompí una copia
+    temporal de la app de siete formas distintas y los tests reforzados
+    detectaron las siete.
+  - xfail nuevos: los 6 son estrictos y amplían los defectos 1, 4 y 5; no son
+    defectos nuevos.
+  - Trazabilidad: trazabilidad.md (docs/pruebas/trazabilidad.md) cubre todos los
+    requisitos salvo RNF-04, que se revisa a mano. De los defectos, 1–5 están
+    confirmados, 6–8 documentados y ninguno descartado.
+  - README: la sección Pruebas (README.md) está añadida. Ejecuté sus comandos en
+    PowerShell, incluido el modo --headed, y probé la instalación en un entorno
+    virtual nuevo (Chromium ya estaba descargado en tu equipo).
+
+  Dos cosas que conviene que sepas:
+  - El número de tests por requisito se calcula con generar_trazabilidad.py
+    (docs/pruebas/generar_trazabilidad.py), pero el estado de cada defecto está
+    escrito a mano dentro del script. Las cifras del README también son fijas,
+    así que habrá que actualizarlas si cambia la suite.
+  - El README dice que todo el código se generó con GitHub Copilot, y las
+    pruebas se han generado con Claude Code. No lo he cambiado porque pediste no
+    tocar el resto, pero conviene corregirlo antes de entregar.
+
+  Commit propuesto (no lo he hecho):
+
+  git add README.md docs/pruebas tests
+  git commit -m "test: revisar la suite, añadir trazabilidad y documentar las
+  pruebas (prompt-08)" -m "Co-Authored-By: Claude Sonnet 5.5
+  <noreply@anthropic.com>"
+
+  En prompt-08.md (docs/pruebas/prompts/prompt-08.md) la decisión queda como
+  «propuesta, pendiente de confirmar».

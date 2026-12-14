@@ -141,13 +141,14 @@ def test_search_with_only_spaces_does_not_filter(make_task, search):
 @pytest.mark.xfail(
     strict=True,
     raises=AssertionError,
-    reason="Defecto 1: la búsqueda no ignora mayúsculas en letras con tilde",
+    reason="Defecto 1: la búsqueda no ignora mayúsculas ni tildes fuera de ASCII",
 )
-def test_search_ignores_case_in_accented_letters(make_task, search):
-    """RF-09: buscar TÍTULO encuentra una tarea que contiene «título»."""
+@pytest.mark.parametrize("query", ["TÍTULO", "TITULO"], ids=["con_tilde", "sin_tilde"])
+def test_search_ignores_case_and_accents(make_task, search, query):
+    """RF-09: buscar TÍTULO o TITULO encuentra una tarea que contiene «título»."""
     make_task(title="Entrega del título")
 
-    assert search(q="TÍTULO") == ["Entrega del título"]
+    assert search(q=query) == ["Entrega del título"]
 
 
 @pytest.mark.xfail(

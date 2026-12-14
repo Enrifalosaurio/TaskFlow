@@ -70,5 +70,5 @@ proponme el commit.
 - **¿Funcionó a la primera?:** sí. Los 8 tests pasaron en la primera ejecución.
 - **Iteraciones automáticas:** ninguna.
 - **Cambios que rechacé y motivo:** ninguno.
-- **Commit:** pendiente. Mensaje propuesto: `test: añadir pruebas de interfaz e2e con Playwright (prompt-07)`.
-- **Decisión (propuesta, pendiente de confirmar):** aceptar las pruebas y dejar el desplazamiento de la tabla en móvil como comportamiento esperado de `.table-responsive`.
+- **Commit:** `2f73583` «test: añadir pruebas de interfaz e2e con Playwright (prompt-07)».
+- **Decisión (confirmada por mí):** aceptar las pruebas y dejar el desplazamiento de la tabla en móvil como comportamiento esperado de `.table-responsive`.

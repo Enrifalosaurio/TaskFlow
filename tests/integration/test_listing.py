@@ -1,8 +1,11 @@
 # tests/integration/test_listing.py
 """Pruebas del listado: orden, filtros, búsqueda, resaltado y mensajes."""
 
+import csv
+import io
 import re
 from datetime import date, timedelta
+from html import unescape
 from typing import NamedTuple
 
 import pytest
@@ -48,6 +51,13 @@ def titles(response) -> list[str]:
     """Comprueba que el listado responde 200 y devuelve sus títulos en orden."""
     assert response.status_code == 200
     return [row.title for row in table_rows(response.text)]
+
+
+def highlight_classes(row: Row) -> set[str]:
+    """Devuelve las clases de aviso de fecha que tiene la fila."""
+    match = re.search(r'class="([^"]*)"', row.attributes)
+    classes = set(match.group(1).split()) if match else set()
+    return classes & {"table-danger", "table-warning"}
 
 
 def assert_not_highlighted(row: Row):
@@ -158,6 +168,36 @@ def test_filters_without_matches_show_empty_state(client, sample_tasks):
     assert NO_MATCHES in response.text
 
 
+def test_export_link_keeps_active_filters(client, make_task):
+    """RF-12, RF-06, RF-09: «Exportar CSV» descarga lo que muestran los filtros."""
+    # Cada tarea descartada incumple un solo filtro: si el enlace perdiera
+    # alguno, aparecería en el fichero.
+    matching = {"priority": Priority.ALTA, "category": Category.TRABAJO}
+    title = "Informe & anexo"
+    make_task(title=title, **matching)
+    make_task(title=f"{title} hecho", completed=True, **matching)
+    make_task(title=f"{title} bajo", **{**matching, "priority": Priority.BAJA})
+    make_task(title=f"{title} propio", **{**matching, "category": Category.PERSONAL})
+    make_task(title="Informe suelto", **matching)
+
+    page = client.get(
+        "/",
+        params={
+            "status": "pending",
+            "priority": "alta",
+            "category": "Trabajo",
+            "q": "& anexo",
+        },
+    )
+    link = re.search(r'href="(/export\.csv[^"]*)"', page.text)
+    response = client.get(unescape(link.group(1)))
+
+    assert response.status_code == 200
+    text = response.content.decode("utf-8-sig")
+    rows = list(csv.reader(io.StringIO(text, newline=""), delimiter=";"))
+    assert [row[1] for row in rows[1:]] == [title]
+
+
 # --- Filtros no válidos -----------------------------------------------------
 
 
@@ -176,7 +216,7 @@ def test_filters_without_matches_show_empty_state(client, sample_tasks):
     ],
 )
 def test_invalid_filter_shows_error_page(client, sample_tasks, path, params, message):
-    """RNF-02, RF-06: un filtro manipulado da 422 con la página de error."""
+    """RNF-02, RF-06, RF-12: un filtro manipulado da 422 con la página de error."""
     response = client.get(path, params=params)
 
     assert response.status_code == 422
@@ -206,7 +246,7 @@ def test_pending_task_is_highlighted(
 
     (row,) = table_rows(client.get("/").text)
 
-    assert row.attributes == f'class="{css_class}"'
+    assert highlight_classes(row) == {css_class}
     assert badge in row.html
 
 
@@ -285,5 +325,5 @@ def test_past_due_date_is_accepted(client, db_session, fixed_today):
     assert response.status_code == 303
     assert db_session.scalars(select(Task)).one().due_date == yesterday
     (row,) = table_rows(client.get("/").text)
-    assert row.attributes == 'class="table-danger"'
+    assert highlight_classes(row) == {"table-danger"}
     assert "Vencida" in row.html

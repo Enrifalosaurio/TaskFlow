@@ -1,11 +1,9 @@
 # tests/unit/test_models.py
-"""Pruebas unitarias de los enums y de los valores por defecto de Task."""
-
-from datetime import datetime
+"""Pruebas unitarias de los enums de prioridad y categoría."""
 
 import pytest
 
-from models import Category, Priority, Task
+from models import Category, Priority
 
 pytestmark = pytest.mark.unit
 
@@ -22,18 +20,3 @@ def test_category_values():
         "Trabajo",
         "Personal",
     ]
-
-
-def test_saved_task_gets_default_values(db_session):
-    """RF-08, RF-10: al guardar solo el título se rellenan los demás valores."""
-    before = datetime.now()
-    task = Task(title="Solo título")
-    db_session.add(task)
-    db_session.commit()
-    db_session.refresh(task)
-    after = datetime.now()
-
-    assert task.priority is Priority.MEDIA
-    assert task.category is Category.PERSONAL
-    assert task.completed is False
-    assert before <= task.created_at <= after

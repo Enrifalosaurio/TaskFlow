@@ -47,7 +47,7 @@ def run_app(tmp_path, monkeypatch):
 
 def test_task_survives_application_restart(run_app, tmp_path):
     """RF-08: una tarea creada sigue en el fichero tras cerrar y volver a abrir."""
-    with run_app() as (client, first_engine):
+    with run_app() as (client, _):
         response = client.post(
             "/tasks/new",
             data={
@@ -62,10 +62,9 @@ def test_task_survives_application_restart(run_app, tmp_path):
 
     assert (tmp_path / "persistencia.db").is_file()
 
-    with run_app() as (client, second_engine):
-        assert second_engine is not first_engine
+    with run_app() as (client, engine):
         assert "Persistente" in client.get("/").text
-        with Session(bind=second_engine) as session:
+        with Session(bind=engine) as session:
             task = session.scalars(select(Task)).one()
             assert task.title == "Persistente"
             assert task.priority.value == "alta"

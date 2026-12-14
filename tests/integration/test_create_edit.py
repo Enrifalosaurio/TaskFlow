@@ -8,11 +8,14 @@ import pytest
 from sqlalchemy import select
 
 from models import Category, Priority, Task
+from tests.integration.helpers import (
+    HUGE_ID,
+    MISSING_ID,
+    assert_not_found_page,
+    snapshot,
+)
 
 pytestmark = pytest.mark.integration
-
-HUGE_ID = "99999999999999999999"
-MISSING_ID = 999
 
 VALID_FORM = {
     "title": "Entregar la memoria",
@@ -24,12 +27,13 @@ VALID_FORM = {
 
 
 class _FormParser(HTMLParser):
-    """Recoge los valores del formulario de tareas y sus mensajes de error."""
+    """Recoge valores, opciones y errores de los formularios de una página."""
 
     def __init__(self):
         super().__init__()
         self.values: dict[str, str] = {}
         self.errors: dict[str, str] = {}
+        self.options: dict[str, list[str]] = {}
         self._select = None
         self._text_target = None
 
@@ -44,8 +48,11 @@ class _FormParser(HTMLParser):
             self._text_target = (self.values, attributes["name"])
         elif tag == "select":
             self._select = attributes["name"]
-        elif tag == "option" and "selected" in attributes:
-            self.values[self._select] = attributes["value"]
+            self.options[self._select] = []
+        elif tag == "option":
+            self.options[self._select].append(attributes["value"])
+            if "selected" in attributes:
+                self.values[self._select] = attributes["value"]
         elif tag == "div" and element_id.endswith("-error"):
             field = element_id.removesuffix("-error").replace("-", "_")
             self.errors[field] = ""
@@ -69,33 +76,6 @@ def parse_form(html: str) -> _FormParser:
     parser = _FormParser()
     parser.feed(html)
     return parser
-
-
-def snapshot(db_session) -> list[tuple]:
-    """Lee de nuevo la base de datos y devuelve todas las tareas como tuplas."""
-    db_session.expire_all()
-    tasks = db_session.scalars(select(Task).order_by(Task.id)).all()
-    return [
-        (
-            task.id,
-            task.title,
-            task.description,
-            task.priority,
-            task.category,
-            task.due_date,
-            task.completed,
-            task.created_at,
-        )
-        for task in tasks
-    ]
-
-
-def assert_not_found_page(response):
-    """Comprueba que la respuesta es la página de error de tarea no encontrada."""
-    assert response.status_code == 404
-    assert response.headers["content-type"].startswith("text/html")
-    assert "Tarea no encontrada" in response.text
-    assert "La tarea solicitada no existe o ya fue eliminada." in response.text
 
 
 # --- Formularios ------------------------------------------------------------
@@ -149,6 +129,26 @@ def test_edit_form_shows_current_values(
         "category": "Trabajo",
         "due_date": expected_due_date,
     }
+
+
+@pytest.mark.parametrize("route", ["crear", "editar"])
+def test_form_offers_every_priority_and_category(client, make_task, route):
+    """RF-01, RF-03, RF-10: el formulario ofrece las opciones de los enums."""
+    task = make_task()
+    url = "/tasks/new" if route == "crear" else f"/tasks/{task.id}/edit"
+
+    options = parse_form(client.get(url).text).options
+
+    assert options["priority"] == [item.value for item in Priority]
+    assert options["category"] == [item.value for item in Category]
+
+
+def test_list_filters_offer_every_priority_and_category(client):
+    """RF-06, RF-10: los filtros ofrecen «todas» y las opciones de los enums."""
+    options = parse_form(client.get("/").text).options
+
+    assert options["priority"] == ["", *(item.value for item in Priority)]
+    assert options["category"] == ["", *(item.value for item in Category)]
 
 
 # --- Envíos válidos ---------------------------------------------------------
@@ -207,6 +207,61 @@ def test_edit_updates_same_task_and_redirects(
     assert untouched == other
 
 
+@pytest.mark.parametrize(
+    ("data", "expected_title"),
+    [
+        pytest.param({"title": "Mínima"}, "Mínima", id="solo_obligatorios"),
+        pytest.param(
+            {"title": "  Con espacios  "}, "Con espacios", id="titulo_recortado"
+        ),
+        pytest.param({"title": "a" * 200}, "a" * 200, id="titulo_200_caracteres"),
+    ],
+)
+def test_create_accepts_minimal_and_limit_values(
+    client, db_session, data, expected_title
+):
+    """RF-01: un alta sin descripción ni fecha guarda el título recortado."""
+    response = client.post(
+        "/tasks/new",
+        data={"priority": "media", "category": "Personal", **data},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 303
+    task = db_session.scalars(select(Task)).one()
+    assert task.title == expected_title
+    assert task.description is None
+    assert task.due_date is None
+
+
+def test_create_keeps_blank_description(client, db_session):
+    """RF-01: posible defecto 7, una descripción de espacios se guarda tal cual."""
+    response = client.post(
+        "/tasks/new",
+        data={**VALID_FORM, "description": "   "},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 303
+    assert db_session.scalars(select(Task)).one().description == "   "
+
+
+def test_edit_can_clear_description_and_due_date(client, db_session, make_task):
+    """RF-03: al editar se pueden dejar vacías la descripción y la fecha."""
+    task = make_task(description="Borrador", due_date=date(2026, 3, 15))
+
+    response = client.post(
+        f"/tasks/{task.id}/edit",
+        data={**VALID_FORM, "description": "", "due_date": ""},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 303
+    db_session.refresh(task)
+    assert task.description is None
+    assert task.due_date is None
+
+
 # --- Envíos inválidos -------------------------------------------------------
 
 # Cada caso indica los campos que cambian respecto a VALID_FORM (None quita el
@@ -263,7 +318,7 @@ INVALID_CASES = [
 def test_invalid_form_shows_error_and_keeps_values(
     client, db_session, make_task, route, changes, field, message
 ):
-    """RNF-02: un envío inválido da 422, conserva los datos y no toca la BD."""
+    """RF-01, RF-03, RNF-02: un envío inválido da 422 y no toca la BD."""
     task = make_task(title="Original")
     url = "/tasks/new" if route == "crear" else f"/tasks/{task.id}/edit"
     data = {

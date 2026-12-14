@@ -100,6 +100,57 @@ Con el servidor en ejecución:
 - Documentación automática de FastAPI: <http://127.0.0.1:8000/docs>
 - Estadísticas: <http://127.0.0.1:8000/stats>
 
+## Pruebas
+
+Los comandos son para PowerShell y se ejecutan desde la raíz del repositorio, con el entorno virtual creado y activado (pasos 1 y 2 de la instalación). No hace falta arrancar la aplicación: las pruebas usan bases de datos temporales y no tocan `taskflow.db`.
+
+### Instalación
+
+```powershell
+pip install -r requirements-dev.txt
+playwright install chromium
+```
+
+### Ejecución
+
+```powershell
+python -m pytest                    # toda la suite
+python -m pytest -m unit            # solo unitarias
+python -m pytest -m integration     # solo integración
+python -m pytest -m e2e             # solo interfaz (Playwright)
+python -m pytest -m "not e2e"       # suite rápida, sin navegador
+```
+
+> **Los tests e2e necesitan conexión a internet**: Bootstrap se carga desde un CDN, y sin él no funcionan el modal de borrado, el menú móvil ni el resaltado.
+
+Para ver las pruebas de interfaz en un navegador visible y a cámara lenta:
+
+```powershell
+python -m pytest -m e2e --headed --slowmo 500
+```
+
+### Cobertura e informes
+
+```powershell
+python -m pytest --cov --cov-report=term-missing                  # cobertura en la terminal
+python -m pytest --cov --cov-report=html                          # cobertura en htmlcov/index.html
+python -m pytest --html=reports/pytest.html --self-contained-html  # informe en reports/pytest.html
+```
+
+### Resultados actuales
+
+| Medida | Resultado |
+|---|---|
+| Casos de prueba | 244 (111 `unit`, 125 `integration`, 8 `e2e`) |
+| Pasan | 229 |
+| Fallos esperados (`xfail`) | 15 |
+| Cobertura (líneas y ramas) | 99 % |
+
+Los `xfail` son defectos confirmados de la aplicación que todavía no se han corregido.
+
+- [Trazabilidad entre requisitos y tests](docs/pruebas/trazabilidad.md)
+- [Defectos conocidos](docs/pruebas/trazabilidad.md#defectos-conocidos)
+
 ## Estructura del proyecto
 
 ```text

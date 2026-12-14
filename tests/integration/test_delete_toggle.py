@@ -1,15 +1,21 @@
 # tests/integration/test_delete_toggle.py
 """Pruebas de las rutas para eliminar, completar y reabrir tareas."""
 
+from datetime import date
+
 import pytest
 from sqlalchemy import select
 
 from models import Task
+from tests.integration.helpers import (
+    HUGE_ID,
+    MISSING_ID,
+    assert_not_found_page,
+    snapshot,
+)
 
 pytestmark = pytest.mark.integration
 
-HUGE_ID = "99999999999999999999"
-MISSING_ID = 999
 COMPLETED_URL = "/?msg=Tarea%20completada"
 REOPENED_URL = "/?msg=Tarea%20reabierta"
 
@@ -20,13 +26,6 @@ def task_states(db_session) -> dict[str, bool]:
     return {task.title: task.completed for task in db_session.scalars(select(Task))}
 
 
-def assert_not_found_page(response):
-    """Comprueba que la respuesta es la página de error de tarea no encontrada."""
-    assert response.status_code == 404
-    assert response.headers["content-type"].startswith("text/html")
-    assert "Tarea no encontrada" in response.text
-
-
 # --- Eliminar ---------------------------------------------------------------
 
 
@@ -34,14 +33,12 @@ def test_delete_removes_only_that_task(client, db_session, make_task):
     """RF-04: eliminar borra la tarea indicada, conserva las demás y redirige."""
     task = make_task(title="Borrar")
     make_task(title="Conservar")
-    task_id = task.id
 
-    response = client.post(f"/tasks/{task_id}/delete", follow_redirects=False)
+    response = client.post(f"/tasks/{task.id}/delete", follow_redirects=False)
 
     assert response.status_code == 303
     assert response.headers["location"] == "/?msg=Tarea%20eliminada"
     assert task_states(db_session) == {"Conservar": False}
-    assert db_session.get(Task, task_id) is None
 
 
 def test_delete_with_get_is_not_allowed(client, db_session, make_task):
@@ -66,14 +63,23 @@ def test_toggle_changes_state_and_redirects(
     client, db_session, make_task, completed, location
 ):
     """RF-05: alternar cambia solo el estado de esa tarea y avisa del nuevo."""
-    task = make_task(title="Alternar", completed=completed)
+    task = make_task(
+        title="Alternar",
+        description="No debe cambiar",
+        due_date=date(2026, 3, 15),
+        completed=completed,
+    )
     make_task(title="Otra", completed=completed)
+    target, other = snapshot(db_session)
 
     response = client.post(f"/tasks/{task.id}/toggle", follow_redirects=False)
 
     assert response.status_code == 303
     assert response.headers["location"] == location
-    assert task_states(db_session) == {"Alternar": not completed, "Otra": completed}
+    updated, untouched = snapshot(db_session)
+    # La penúltima columna es «completed»: es la única que puede cambiar.
+    assert updated == (*target[:-2], not completed, target[-1])
+    assert untouched == other
 
 
 @pytest.mark.parametrize(
@@ -135,4 +141,17 @@ def test_huge_id_returns_404(lenient_client, db_session, make_task, action):
     )
 
     assert task_states(db_session) == {"Conservar": False}
+    assert_not_found_page(response)
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="Defecto 4: un id no numérico devuelve el JSON 422 de FastAPI",
+)
+@pytest.mark.parametrize("action", ["delete", "toggle"])
+def test_non_numeric_id_returns_404(client, action):
+    """RF-04, RF-05, RNF-02: un id no numérico muestra la página de no encontrada."""
+    response = client.post(f"/tasks/abc/{action}", follow_redirects=False)
+
     assert_not_found_page(response)
